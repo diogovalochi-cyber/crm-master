@@ -1138,6 +1138,7 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
     <button class="subtab" data-seller="LUIZ HENRIQUE"  onclick="selectRegSeller(this)">Luiz Henrique</button>
     <button class="subtab" data-seller="CEZAR"          onclick="selectRegSeller(this)">Cezar</button>
     <button class="subtab" data-seller="RAUER"          onclick="selectRegSeller(this)">Rauer</button>
+    <button class="subtab" data-seller="WILLIAM"        onclick="selectRegSeller(this)">William</button>
   </div>
 
   <!-- Nível 2: Tipo de dado -->
@@ -1984,12 +1985,12 @@ let CRM_EQUIPE_FILTER = 'total';
 // Meses em que o card "Total" usa o Grand Total completo (soma de todos os códigos do HISTORICO_MENSAL)
 const MESES_TOTAL_GERAL = { '2026': ['novembro','dezembro'] };
 const EQUIPES = {
-  lazaro: ['093','116','117','118','120','121','122'],
+  lazaro: ['093','117','120','122','RA','MT','WF'],
   val:    ['115','094','107','119','123','124','125'],
 };
 // Vendedores sem código ERP ainda, agrupados por equipe (data-seller)
 const EQUIPES_EXTRA = {
-  lazaro: ['RAUER','MATEUS'],
+  lazaro: ['RAUER','MATEUS','WILLIAM'],
   val:    [],
 };
 function _getVendedores2025(mes){
@@ -3224,6 +3225,9 @@ const VENDEDORES_DEZEMBRO = [
   {name:'Luiz Henrique',av:'LH',color:'#38BDF8',total:17370.44,cli:16,ped:0,cod:'124',newHire:true},
   {name:'Cezar',av:'CZ',color:'#F43F5E',total:88461.90,cli:37,ped:0,cod:'125',newHire:true},
   {name:'Mateus',av:'MA',color:'#94A3B8',total:73506.84,cli:32,ped:0,cod:'MT',newHire:true},
+  {name:'Caio',av:'CI',color:'#2DD4BF',total:71290.80,cli:41,ped:0,cod:'120',newHire:true},
+  {name:'Rauer',av:'RA',color:'#FCD34D',total:15158.55,cli:9,ped:0,cod:'RA',newHire:true},
+  {name:'William',av:'WF',color:'#C084FC',total:0.00,cli:0,ped:0,cod:'WF',newHire:true},
 ];
 const CARTEIRA_DEZEMBRO = {
   '119':[{cod:'1016',nome:'MERCADO H R. LTDA',valor:1111.09},{cod:'2062',nome:'CATARINA FREITAS DO NASCIMENTO ALENCAR',valor:637.38},{cod:'2216',nome:'ROSELIANA DOS SANTOS PAES',valor:588.49},{cod:'2289',nome:'CELIA MARIA SANTOS',valor:743.02},{cod:'2826',nome:'CRISTIANO DA SILVA RAMALHO SANTANA',valor:3117.01},{cod:'3295',nome:'JOSE NUNES DOS SANTOS',valor:1592.66},{cod:'3320',nome:'GR MORAES SUPERMERCADOS',valor:2718.25},{cod:'3481',nome:'MERCADO EMPORIO EUCALIPTOS LTDA',valor:1425.83},{cod:'3498',nome:'MARCOS DOS SANTOS',valor:710.84},{cod:'3952',nome:'JEFFERSON VIGILIO DA SILVA NASCIMENTO',valor:1485.49},{cod:'4364',nome:'EDILEIA CASTRO SILVA',valor:1584.91},{cod:'4630',nome:'COMERCIAL DE ALIMENTOS PRESTES MAIA LTDA',valor:2010.10},{cod:'4650',nome:'MERCADO EMPORIO FAZENDINHA LTDA',valor:857.88},{cod:'4680',nome:'VANIRA FERREIRA DA SILVA',valor:2343.45},{cod:'4927',nome:'LJG BELLA ROSA C LTDA',valor:1824.45},{cod:'4995',nome:'BRUNO MORENO DE OLIVEIRA',valor:562.25},{cod:'4997',nome:'PANIFICADORA VILLAGE GREEN LTDA',valor:425.59},{cod:'5037',nome:'ALAN SILVA DOS SANTOS',valor:840.99},{cod:'5041',nome:'NICOLAU CARLOS ETEROVIC & CIA LTDA',valor:2239.65},{cod:'5075',nome:'MARIA VALDENE FERREIRA RIBEIRO',valor:7401.69},{cod:'5133',nome:'APARECIDO FRANCISCO',valor:1306.66},{cod:'5156',nome:'DEALINO TEIXEIRA JUNIOR',valor:3744.99},{cod:'5165',nome:'CLAUDINEI JOSE DE JESUS',valor:492.18},{cod:'5171',nome:'KI BARATO REPRESENTACAO LTDA',valor:1463.02},{cod:'5184',nome:'MAIS BARATO MERCADO',valor:990.30},{cod:'5194',nome:'MERCADO E HORTIFRUTI NOVA GERACAO',valor:540.54}],
@@ -3254,6 +3258,9 @@ const VENDEDORES_NOVEMBRO = [
   {name:'Luiz Henrique',av:'LH',color:'#38BDF8',total:63646.46,cli:19,ped:0,cod:'124',newHire:true},
   {name:'Cezar',av:'CZ',color:'#F43F5E',total:505724.93,cli:48,ped:0,cod:'125',newHire:true},
   {name:'Mateus',av:'MA',color:'#94A3B8',total:348531.69,cli:42,ped:0,cod:'MT',newHire:true},
+  {name:'Caio',av:'CI',color:'#2DD4BF',total:438403.29,cli:52,ped:0,cod:'120',newHire:true},
+  {name:'Rauer',av:'RA',color:'#FCD34D',total:69422.17,cli:9,ped:0,cod:'RA',newHire:true},
+  {name:'William',av:'WF',color:'#C084FC',total:2219.11,cli:1,ped:0,cod:'WF',newHire:true},
 ];
 const CARTEIRA_NOVEMBRO = {
   '119':[{cod:'1016',nome:'MERCADO H R. LTDA',valor:5818.66},{cod:'2062',nome:'CATARINA FREITAS DO NASCIMENTO ALENCAR',valor:4974.05},{cod:'2216',nome:'ROSELIANA DOS SANTOS PAES',valor:2355.03},{cod:'2289',nome:'CELIA MARIA SANTOS',valor:5164.06},{cod:'2813',nome:'GERLAINE SOUZA MOREIRA CARLOS',valor:9248.32},{cod:'2826',nome:'CRISTIANO DA SILVA RAMALHO SANTANA',valor:13471.35},{cod:'2867',nome:'PANIFICADORA E CONFEITARIA CHARMOSA DA VILA IARA L',valor:3230.00},{cod:'3077',nome:'MARISA C. DE LIMA',valor:4597.62},{cod:'3159',nome:'SOL NASCENTE SUPERMERCADO DE SANTANA DE PARNAIBA LTDA',valor:7468.04},{cod:'3295',nome:'JOSE NUNES DOS SANTOS',valor:6641.51},{cod:'3320',nome:'GR MORAES SUPERMERCADOS',valor:11514.92},{cod:'3343',nome:'EMILIA NOGUEIRA TOMAS',valor:1727.42},{cod:'3481',nome:'MERCADO EMPORIO EUCALIPTOS LTDA',valor:9024.58},{cod:'3498',nome:'MARCOS DOS SANTOS',valor:2801.37},{cod:'3952',nome:'JEFFERSON VIGILIO DA SILVA NASCIMENTO',valor:5163.85},{cod:'4280',nome:'SUPERMERCADO RONDON LTDA',valor:1329.93},{cod:'4364',nome:'EDILEIA CASTRO SILVA',valor:2706.23},{cod:'4630',nome:'COMERCIAL DE ALIMENTOS PRESTES MAIA LTDA',valor:8130.86},{cod:'4650',nome:'MERCADO EMPORIO FAZENDINHA LTDA',valor:7526.25},{cod:'4680',nome:'VANIRA FERREIRA DA SILVA',valor:11240.05},{cod:'4820',nome:'SUELY SALES SANTOS',valor:5212.64},{cod:'4927',nome:'LJG BELLA ROSA C LTDA',valor:13160.27},{cod:'4985',nome:'WILLIAM LEMES FREITAS SANTIAGO',valor:2030.69},{cod:'4995',nome:'BRUNO MORENO DE OLIVEIRA',valor:1555.78},{cod:'4997',nome:'PANIFICADORA VILLAGE GREEN LTDA',valor:1248.46},{cod:'5037',nome:'ALAN SILVA DOS SANTOS',valor:3724.74},{cod:'5041',nome:'NICOLAU CARLOS ETEROVIC & CIA LTDA',valor:6019.11},{cod:'5070',nome:'EMANUELA SAMPAIO BATISTA FREITAS',valor:1988.94},{cod:'5075',nome:'MARIA VALDENE FERREIRA RIBEIRO',valor:31932.26},{cod:'5133',nome:'APARECIDO FRANCISCO',valor:4705.37},{cod:'5156',nome:'DEALINO TEIXEIRA JUNIOR',valor:14296.25},{cod:'5165',nome:'CLAUDINEI JOSE DE JESUS',valor:1954.69},{cod:'5171',nome:'KI BARATO REPRESENTACAO LTDA',valor:8388.65},{cod:'5184',nome:'MAIS BARATO MERCADO',valor:3540.47},{cod:'5194',nome:'MERCADO E HORTIFRUTI NOVA GERACAO',valor:2422.08}],
@@ -3269,6 +3276,7 @@ const CARTEIRA_NOVEMBRO = {
   '122':[{cod:'2075',nome:'JOAO LUCAS DE SOUZA DA SILVA MERCADINHO',valor:5384.82},{cod:'208',nome:'JOSE CARLOS PINHEIRO MERCEARIA - ME',valor:21366.85},{cod:'2305',nome:'LUIZ CARLOS DE LIMA',valor:8945.51},{cod:'2465',nome:'GERALDO RODRIGUES SIMOES FILHO',valor:7334.30},{cod:'2506',nome:'ELIANE ROCHA DE SOUZA E SILVA & CIA LTDA',valor:3058.22},{cod:'2677',nome:'CAROLINA QUEIROZ CARNEIRO MERCADO E ACOUGUE LTDA',valor:10023.94},{cod:'2748',nome:'L.SALES MERCEARIA',valor:13602.67},{cod:'2899',nome:'MARIA JOSE DA COSTA',valor:7776.49},{cod:'3359',nome:'DOUGLAS DE ANDRADE OLIVEIRA',valor:5532.55},{cod:'3704',nome:'GILBERTO MORATORIA DE MEDEIROS',valor:22666.08},{cod:'3730',nome:'SANTOS MERCADO LTDA',valor:23743.22},{cod:'3917',nome:'INDUSTRIA & COMERCIO DE PAES JOIA RARA LTDA',valor:6530.15},{cod:'4098',nome:'RODRIGO TADEU BERTOLOTTO',valor:9512.76},{cod:'4410',nome:'OP DISTRIBUIDORA DE ALIMENTOS LTDA',valor:48373.48},{cod:'4462',nome:'PADARIA PAO ASSADO LTDA',valor:12838.85},{cod:'4479',nome:'LELIANE ASSUNCAO CARVALHO',valor:2020.96},{cod:'4494',nome:'FRANCISCO IVANILDO VIEIRA DE MELO',valor:352.02},{cod:'4500',nome:'JPSC COMERCIO DE ALIMENTOS LTDA',valor:2092.78},{cod:'4532',nome:'MERCADO SARAIVA & SARAIVA LTDA',valor:9001.23},{cod:'4621',nome:'HUMBERTO DE OLIVEIRA BARBOSA JUNIOR',valor:3772.31},{cod:'4636',nome:'YASMIN PAULINA SALES',valor:8446.50},{cod:'473',nome:'ELAINE C. DO R. SILVA CONVENIENCIA - ME',valor:1176.24},{cod:'4736',nome:'EDUARDO QUATRIN DE OLIVEIRA',valor:6579.95},{cod:'4757',nome:'MERCADINHO BN LTDA',valor:7845.04},{cod:'4772',nome:'CARLOS EDUARDO BRANDAO MACEDO',valor:3660.08},{cod:'4821',nome:'LAUDIRENE ALVES DA SILVA',valor:9693.43},{cod:'4837',nome:'COMERCIAL DE HORTIFRUTIGRANJEIROS GVD LTDA',valor:48578.21},{cod:'4850',nome:'JOAO PAULO PIRES PINTO NAZARIO',valor:2035.54},{cod:'4961',nome:'LENITA JOANA CHAGAS',valor:4306.53},{cod:'4991',nome:'DAVID BRUNO SILVESTRE DOS SANTOS',valor:4144.54},{cod:'5021',nome:'PADARIA E CONFEITARIA ESTRELA LTDA',valor:735.80},{cod:'990',nome:'SEVERINA EDITE DA SILVA CARDOS',valor:4012.34}],
   'RA': [{cod:'1140',nome:'MINI PADARIA E MERCEARIA JM',valor:6661.86},{cod:'1167',nome:'FRANCISCO CARLOS ALVES MERCADO - ME',valor:4248.59},{cod:'3564',nome:'MERCADO E MERCEARIA MILLY LTDA',valor:8821.16},{cod:'4286',nome:'PADARIA BELLA CASA NOVA LTDA',valor:432.34},{cod:'4388',nome:'FABIANA PELISSARI TOBIAS',valor:2861.95},{cod:'4520',nome:'PADARIA GIRASSOL',valor:2125.81},{cod:'4999',nome:'MATHEUS KAIQUE SILVA CHAVES',valor:4272.26},{cod:'5055',nome:'CONQUISTA SUPER VAREJO LTDA',valor:24042.11},{cod:'59',nome:'MERCADO E MERC.ALIANCA LTDA',valor:15956.09}],
   '094':[{cod:'1105',nome:'BAR E EMPORIO AVAMILENO LTDA ME',valor:8149.11},{cod:'1240',nome:'RODRIGUES & VALENTIM MERCADO LTDA',valor:7170.81},{cod:'1904',nome:'SEPTRO COMERCIO DE GENEROS ALIMENTICIOS LTDA',valor:5633.99},{cod:'2662',nome:'MERCADINHO AVICOLA E ACOUGUE SCALA LTDA',valor:60817.86},{cod:'3106',nome:'MIKAELLY XAVIER DE ARAUJO',valor:12086.43},{cod:'3160',nome:'VALDEIR XAVIER DE MOURA',valor:7521.74},{cod:'3311',nome:'DEBORA FERREIRA BRAGA',valor:3499.09},{cod:'3324',nome:'CRISTIANO DA SILVA ARAUJO CASA DE FRIOS',valor:2344.53},{cod:'3576',nome:'PADARIA RAIO DE SOL PRA',valor:23880.11},{cod:'3623',nome:'RENATO DE OLIVEIRA',valor:13546.86},{cod:'3636',nome:'MAZZA EMPORIO LTDA',valor:1862.32},{cod:'3663',nome:'ELIO SILVA SANTOS',valor:22166.03},{cod:'3698',nome:'VALDEMIR XAVIER DE OLIVEIRA',valor:6649.60},{cod:'3777',nome:'EDVANIA ALVES COUTINHO',valor:3000.60},{cod:'3911',nome:'MINIMERCADO EMPORIO BUONO LTDA',valor:5588.92},{cod:'3924',nome:'MINIMERCADO DO REI LTDA',valor:3001.38},{cod:'3934',nome:'MERCADO MASTER',valor:3650.71},{cod:'3969',nome:'SUPERMERCADO ALIANCA LTDA',valor:3562.21},{cod:'4044',nome:'MERCADO ALIADO LTDA',valor:459.05},{cod:'4131',nome:'MERCADINHO BOM DE PRECO LTDA',valor:3550.39},{cod:'4152',nome:'SUPERMERCADO IMPERIAL MK LTDA',valor:6687.37},{cod:'4224',nome:'SUPERMERCADO VIDA 2 LTDA',valor:3293.19},{cod:'4249',nome:'IGOR MENEZES SOUZA',valor:9338.60},{cod:'4270',nome:'MERCADO GALOPE LTDA',valor:9901.53},{cod:'4301',nome:'SUPERMERCADO E PADARIA NOVO IMPERIAL LTDA',valor:2549.75},{cod:'4331',nome:'PANE DI DIO LTDA',valor:9545.36},{cod:'4366',nome:'MINIMERCADO E PADARIA MORAIS LTDA',valor:817.36},{cod:'4407',nome:'LEONARDO DE OLIVEIRA LIRA',valor:4078.45},{cod:'4471',nome:'MAGAZINE CENTRAL MORATO LTDA',valor:24846.13},{cod:'4583',nome:'EDENILSOM MOREIRA',valor:2852.89},{cod:'4597',nome:'LUIZ CARLOS FONSECA',valor:7169.90},{cod:'4768',nome:'EDINALDO DA SILVA TRANSPORTE',valor:5394.73},{cod:'4881',nome:'ATACADO E VAREJO JJ LTDA',valor:4269.09},{cod:'4984',nome:'ROQUIELSON PEREIRA DE MORAES',valor:4487.54},{cod:'5014',nome:'MAGAZINE CENTRAL MORATO L2 LTDA',valor:13514.68},{cod:'5035',nome:'J&K MERCADINHO E PADARIA LTDA',valor:18368.28},{cod:'5176',nome:'MERCADINHO MENCK OSASCO LTDA',valor:1561.39},{cod:'914',nome:'PADARIA E CONFEITARIA PADRAO',valor:10949.57}],
+  'WF': [{cod:'5192',nome:'MERCADINHO IRIANA LTDA',valor:2219.11}],
 };
 // Outubro 2026 — fechado (PDF 01-31.10.2026.pdf, Grand Total R$ 7.269.254,50)
 const VENDEDORES_OUTUBRO = [
@@ -3284,6 +3292,8 @@ const VENDEDORES_OUTUBRO = [
   {name:'Luiz Henrique',av:'LH',color:'#38BDF8',total:81118.44,cli:22,ped:0,cod:'124',newHire:true},
   {name:'Cezar',av:'CZ',color:'#F43F5E',total:599101.58,cli:47,ped:0,cod:'125',newHire:true},
   {name:'Mateus',av:'MA',color:'#94A3B8',total:394961.64,cli:41,ped:0,cod:'MT',newHire:true},
+  {name:'Caio',av:'CI',color:'#2DD4BF',total:491515.92,cli:52,ped:0,cod:'120',newHire:true},
+  {name:'Rauer',av:'RA',color:'#FCD34D',total:80958.08,cli:11,ped:0,cod:'RA',newHire:true},
 ];
 const CARTEIRA_OUTUBRO = {
   '119':[{cod:'1016',nome:'MERCADO H R. LTDA',valor:4414.37},{cod:'2062',nome:'CATARINA FREITAS DO NASCIMENTO ALENCAR',valor:5174.60},{cod:'2216',nome:'ROSELIANA DOS SANTOS PAES',valor:2321.86},{cod:'2289',nome:'CELIA MARIA SANTOS',valor:5752.26},{cod:'2366',nome:'RUILZA PEREIRA PINTO',valor:559.72},{cod:'2813',nome:'GERLAINE SOUZA MOREIRA CARLOS',valor:10427.50},{cod:'2826',nome:'CRISTIANO DA SILVA RAMALHO SANTANA',valor:15219.70},{cod:'2867',nome:'PANIFICADORA E CONFEITARIA CHARMOSA DA VILA IARA L',valor:2584.00},{cod:'3077',nome:'MARISA C. DE LIMA',valor:3937.76},{cod:'3159',nome:'SOL NASCENTE SUPERMERCADO DE SANTANA DE PARNAIBA LTDA',valor:5942.79},{cod:'3295',nome:'JOSE NUNES DOS SANTOS',valor:6899.92},{cod:'3320',nome:'GR MORAES SUPERMERCADOS',valor:11913.98},{cod:'3343',nome:'EMILIA NOGUEIRA TOMAS',valor:1816.56},{cod:'3481',nome:'MERCADO EMPORIO EUCALIPTOS LTDA',valor:8634.21},{cod:'3498',nome:'MARCOS DOS SANTOS',valor:3081.33},{cod:'3952',nome:'JEFFERSON VIGILIO DA SILVA NASCIMENTO',valor:5771.67},{cod:'4280',nome:'SUPERMERCADO RONDON LTDA',valor:3158.85},{cod:'4364',nome:'EDILEIA CASTRO SILVA',valor:2415.18},{cod:'4630',nome:'COMERCIAL DE ALIMENTOS PRESTES MAIA LTDA',valor:10678.30},{cod:'4650',nome:'MERCADO EMPORIO FAZENDINHA LTDA',valor:6705.83},{cod:'4680',nome:'VANIRA FERREIRA DA SILVA',valor:10126.93},{cod:'4820',nome:'SUELY SALES SANTOS',valor:4298.17},{cod:'4927',nome:'LJG BELLA ROSA C LTDA',valor:13707.97},{cod:'4985',nome:'WILLIAM LEMES FREITAS SANTIAGO',valor:2140.96},{cod:'4995',nome:'BRUNO MORENO DE OLIVEIRA',valor:1978.01},{cod:'4997',nome:'PANIFICADORA VILLAGE GREEN LTDA',valor:850.92},{cod:'5037',nome:'ALAN SILVA DOS SANTOS',valor:3609.71},{cod:'5041',nome:'NICOLAU CARLOS ETEROVIC & CIA LTDA',valor:7857.80},{cod:'5070',nome:'EMANUELA SAMPAIO BATISTA FREITAS',valor:1174.31},{cod:'5075',nome:'MARIA VALDENE FERREIRA RIBEIRO',valor:33242.88},{cod:'5133',nome:'APARECIDO FRANCISCO',valor:5005.87},{cod:'5156',nome:'DEALINO TEIXEIRA JUNIOR',valor:9693.79},{cod:'5171',nome:'KI BARATO REPRESENTACAO LTDA',valor:2151.50}],
@@ -7748,6 +7758,7 @@ const HISTORICO_MENSAL = {
     '125':     [478074.01,  425986.79,  503327.91,  504805.21,  518111.38,  523493.38,  574778.65,  492735.75, 488396.09,599101.58,505724.93,88461.90],
     'RA':      [        0,   51445.96,   83776.38,   90688.38,  126541.63,   92799.35,   95670.99,   82916.74, 83807.92,80958.08,69422.17,15158.55],
     'MT':      [        0,          0,          0,          0,          0,          0,          0,          0,         0,394961.64,348531.69,73506.84],
+    'WF':      [        0,          0,          0,          0,          0,          0,          0,          0,         0,0,2219.11,0],
     '8':       [ 45931.81,   43849.96,   45077.88,   47786.85,   44617.52,   44638.16,   51396.17,   43780.67, 45272.10,49318.76,41165.02,9079.31],
     '112':     [136909.07,  113725.93,  121845.39,  152990.13,  167800.55,  147194.99,  195509.23,  153472.20, 161808.87,183210.98,175359.65,29622.70],
     '110':     [ 40492.84,   55768.47,   44119.19,   82177.59,   96103.00,   99387.55,  145651.04,  112697.52, 142111.12,140912.45,110408.95,23913.82],
@@ -11640,7 +11651,7 @@ const CREDS=[
   {user:'diogo',    pass:'Diogo10@',  role:'ANALISTA',   name:'Diogo',     av:'DI', fullAccess:true},
   {user:'rafael',   pass:'Valochi@24', role:'ANALISTA', name:'Rafael',    av:'RF', fullAccess:true, readOnly:true},
   {user:'carlos',   pass:'carlos', role:'GERENTE',    name:'Carlos',    av:'CA', fullAccess:true},
-  {user:'lazaro',   pass:'190809',  role:'SUPERVISOR', name:'Jeferson',  av:'JE', fullAccess:true, team:['093','116','117','118','120','121','122']},
+  {user:'lazaro',   pass:'190809',  role:'SUPERVISOR', name:'Jeferson',  av:'JE', fullAccess:true, team:['093','117','120','122','RA','MT','WF']},
   {user:'valdenice', pass:'2712',  role:'SUPERVISOR', name:'Valdenice', av:'VD', fullAccess:true, team:['115','094','107','119','123','124','125']},
   // Vendedores (9 ativos)
   {user:'guilherme',pass:'martins123', role:'VENDEDOR',   name:'Guilherme', av:'GU', vendId:'093', color:'#10B981'},
@@ -11655,7 +11666,7 @@ const CREDS=[
   {user:'kelly',       pass:'kelly123',  role:'VENDEDOR', name:'Kelly',        av:'KL', vendId:'123', color:'#E879F9', newHire:true},
   {user:'luishenrique',pass:'010738',role:'VENDEDOR', name:'Luiz Henrique',av:'LH', vendId:'124', color:'#38BDF8', newHire:true},
   {user:'cezar',       pass:'1203', role:'VENDEDOR', name:'Cezar',        av:'CZ', vendId:'125', color:'#F43F5E', newHire:true},
-  {user:'rauer',       pass:'rauer123', role:'VENDEDOR', name:'Rauer',       av:'RA', vendId:'RA',  color:'#FCD34D', newHire:true, formName:'WILLIAM HUNTER'},
+  {user:'rauer',       pass:'rauer123', role:'VENDEDOR', name:'Rauer',       av:'RA', vendId:'RA',  color:'#FCD34D', newHire:true},
   // Representantes
   {user:'ricardo', pass:'Ricardo@RC', role:'REPRESENTANTE', name:'Ricardo', av:'RI', reprId:'RC', color:'#F97316'},
   // Manutenção
@@ -11830,6 +11841,7 @@ function applySession(user){
       const _allV=(typeof VENDEDORES_JUNHO!=='undefined'&&VENDEDORES_JUNHO.length)?VENDEDORES_JUNHO:VENDEDORES;
       const _nm2=n=>n.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
       const teamNames=new Set(user.team.map(cod=>{const v=_allV.find(x=>x.cod===cod);return v?_nm2(v.name):null;}).filter(Boolean));
+      (EQUIPES_EXTRA[teamKey]||[]).forEach(n=>teamNames.add(n));
       document.querySelectorAll('#reg-seller-tabs .subtab').forEach(btn=>{
         if(!teamNames.has(btn.dataset.seller)) btn.style.display='none';
       });
