@@ -12530,12 +12530,20 @@ function _agMonday(off=0){
 }
 function _agSlots(mon){
   const s=[];
-  for(let i=0;i<5;i++){
+  for(let i=0;i<6;i++){
     const a=new Date(mon);a.setDate(mon.getDate()+i);
-    const b=new Date(mon);b.setDate(mon.getDate()+i+1);
-    s.push({d1:_agIso(a),d2:_agIso(b)});
+    s.push({d1:_agIso(a),d2:_agIso(a)});
   }
   return s;
+}
+// Rótulo do dia: "Seg" (1 dia) ou "Seg/Ter" (visitas antigas de 2 dias)
+function _agDiaLbl(d1,d2){
+  const a=_AG_DIAS_PT[new Date(d1+'T12:00').getDay()];
+  if(!d2||d2===d1) return a;
+  return a+'/'+_AG_DIAS_PT[new Date(d2+'T12:00').getDay()];
+}
+function _agDataLbl(d1,d2,sep){
+  return (!d2||d2===d1)?_agFmtDate(d1):`${_agFmtDate(d1)}${sep||' – '}${_agFmtDate(d2)}`;
 }
 
 function renderAgenda(){
@@ -12557,8 +12565,8 @@ function renderAgenda(){
   if(!slotEl) return;
   const rows=slots.map(sl=>{
     const dayA=new Date(sl.d1+'T12:00');const dayB=new Date(sl.d2+'T12:00');
-    const diaLabel=`${_AG_DIAS_PT[dayA.getDay()]}/${_AG_DIAS_PT[dayB.getDay()]}`;
-    const dataLabel=`${_agFmtDate(sl.d1)} – ${_agFmtDate(sl.d2)}`;
+    const diaLabel=_agDiaLbl(sl.d1,sl.d2);
+    const dataLabel=_agDataLbl(sl.d1,sl.d2);
     const entry=list.find(e=>e.tec===_agTecAtivo&&e.d1===sl.d1);
     let content;
     if(entry){
@@ -12705,7 +12713,7 @@ function _renderAgBusca(){
     return`<div style="display:grid;grid-template-columns:110px 1fr;gap:0;margin-bottom:4px;border-radius:9px;overflow:hidden;border:1px solid #e0e0e0;box-shadow:0 1px 3px rgba(0,0,0,.06)">
       <div style="background:#f5f5f5;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid #e0e0e0">
         <div style="font-size:11px;font-weight:700;color:#7C3AED;margin-bottom:4px">${e.tec||''}</div>
-        <div style="font-size:11px;font-weight:700;color:#333;margin-bottom:2px">${_AG_DIAS_PT[dayA.getDay()]}/${_AG_DIAS_PT[dayB.getDay()]}</div>
+        <div style="font-size:11px;font-weight:700;color:#333;margin-bottom:2px">${_agDiaLbl(e.d1,e.d2)}</div>
         <div style="font-size:10px;color:#888">${_agFmtDate(e.d1)}</div>
       </div>
       <div style="padding:10px 12px;background:#fff;display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
@@ -12793,7 +12801,7 @@ function abrirAgenda(legacy,d1,d2,editId){
   const dayA=new Date(d1+'T12:00');const dayB=new Date(d2+'T12:00');
   document.getElementById('ag-modal-title').textContent=editId?'Editar Visita':'Adicionar Visita';
   document.getElementById('ag-modal-info').textContent=
-    `${_agTecAtivo} · ${_AG_DIAS_PT[dayA.getDay()]}/${_AG_DIAS_PT[dayB.getDay()]} · ${_agFmtDate(d1)} – ${_agFmtDate(d2)}`;
+    `${_agTecAtivo} · ${_agDiaLbl(d1,d2)} · ${_agDataLbl(d1,d2)}`;
   const dl=document.getElementById('ag-vend-dl');
   if(dl&&typeof VENDEDORES!=='undefined') dl.innerHTML=VENDEDORES.map(v=>`<option value="${v.name}">`).join('');
   if(editId){
@@ -12949,7 +12957,7 @@ function abrirDupAgenda(id){
   const slotSel=document.getElementById('dup-ag-slot');
   const _renderSlotOpts=arr=>arr.map(sl=>{
     const a=new Date(sl.d1+'T12:00'),b=new Date(sl.d2+'T12:00');
-    const lbl=`${_AG_DIAS_PT[a.getDay()]}/${_AG_DIAS_PT[b.getDay()]} · ${_agFmtDate(sl.d1)}–${_agFmtDate(sl.d2)}`;
+    const lbl=`${_agDiaLbl(sl.d1,sl.d2)} · ${_agDataLbl(sl.d1,sl.d2,'–')}`;
     return`<option value="${sl.d1}|${sl.d2}">${lbl}</option>`;
   }).join('');
   if(slotSel) slotSel.innerHTML=
@@ -12978,7 +12986,7 @@ function _swapSlotOpts(){
   const monNext=_agMonday(_agWeekOff+1);
   const _opts=arr=>arr.map(sl=>{
     const a=new Date(sl.d1+'T12:00'),b=new Date(sl.d2+'T12:00');
-    return`<option value="${sl.d1}|${sl.d2}">${_AG_DIAS_PT[a.getDay()]}/${_AG_DIAS_PT[b.getDay()]} · ${_agFmtDate(sl.d1)}–${_agFmtDate(sl.d2)}</option>`;
+    return`<option value="${sl.d1}|${sl.d2}">${_agDiaLbl(sl.d1,sl.d2)} · ${_agDataLbl(sl.d1,sl.d2,'–')}</option>`;
   }).join('');
   return`<optgroup label="Esta semana">${_opts(_agSlots(mon))}</optgroup>`+
         `<optgroup label="Próxima semana">${_opts(_agSlots(monNext))}</optgroup>`;
