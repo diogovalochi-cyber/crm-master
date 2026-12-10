@@ -11,6 +11,7 @@
 (function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap';document.head.appendChild(l);})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 /* ─── PROTECTION ─── */
 body{-webkit-user-select:none;-moz-user-select:none;user-select:none}
@@ -904,6 +905,10 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
     <span style="font-size:15px;line-height:1;flex-shrink:0">🔧</span>
     Manutenção
   </div>
+  <div class="nav-item" id="nav-retirada" onclick="showTab('retirada',this)" style="display:none">
+    <span style="font-size:15px;line-height:1;flex-shrink:0">📦</span>
+    Retirada Equip.
+  </div>
   <div class="sidebar-footer">
     <strong>Diogo · Analista</strong>
     <span>Abril 2026</span>
@@ -940,6 +945,10 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
     <div class="botnav-item" id="botnav-manutencao" onclick="showTabMobile('manutencao',this)" style="display:none">
       <span style="font-size:22px;line-height:1">🔧</span>
       Manutenção
+    </div>
+    <div class="botnav-item" id="botnav-retirada" onclick="showTabMobile('retirada',this)" style="display:none">
+      <span style="font-size:22px;line-height:1">📦</span>
+      Retirada
     </div>
   </div>
 </div>
@@ -1640,6 +1649,119 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
         <thead><tr><th>Mês</th><th>2025</th><th>2026</th><th>Var. %</th></tr></thead>
         <tbody id="hm-tbody"></tbody>
       </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- ABA: MONITORAMENTO DE RETIRADA EQUIP.      -->
+<!-- ══════════════════════════════════════════ -->
+<div class="tab-content" id="tab-retirada">
+  <div class="section-header" style="flex-wrap:wrap;gap:12px">
+    <div>
+      <div class="section-title">Monitoramento de Retirada de Equipamentos</div>
+      <div class="section-sub" id="ret-subtitulo">Cruzamento de equipamentos instalados, cadastro ativo/inativo e faturamento mensal</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <button class="refresh-btn" id="refresh-btn-retirada" onclick="refreshTab('retirada')" title="Sincronizar com Supabase">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg> Atualizar
+      </button>
+      <label style="cursor:pointer;background:rgba(217,119,6,.22);border:1px solid rgba(251,191,36,.35);color:#fcd34d;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px">
+        📂 Importar Ativos (.xlsx)
+        <input type="file" id="ret-file-ativos" accept=".xlsx,.xls" onchange="retImportarAtivos(this)" style="display:none">
+      </label>
+      <label style="cursor:pointer;background:rgba(124,58,237,.25);border:1px solid rgba(167,139,250,.35);color:#ddd6fe;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px">
+        📊 Importar Vendas (.xlsx)
+        <input type="file" id="ret-file-vendas" accept=".xlsx,.xls" onchange="retImportarVendas(this)" style="display:none">
+      </label>
+      <button onclick="retExportarExcel()" style="background:#16a34a;color:#fff;border:none;border-radius:9px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer">
+        ⬇ Exportar Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px">
+    <div class="card" style="padding:14px">
+      <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700;letter-spacing:.4px">Com Equipamento</div>
+      <div id="ret-kpi-equip" style="font-size:22px;font-weight:900;color:#fff;margin-top:4px">0</div>
+    </div>
+    <div class="card" style="padding:14px;border-left:3px solid #f43f5e">
+      <div style="font-size:11px;color:#fda4af;text-transform:uppercase;font-weight:700;letter-spacing:.4px">⛔ Inativos c/ Equip.</div>
+      <div id="ret-kpi-inat" style="font-size:22px;font-weight:900;color:#fb7185;margin-top:4px">0</div>
+    </div>
+    <div class="card" style="padding:14px;border-left:3px solid #ef4444">
+      <div style="font-size:11px;color:#fca5a5;text-transform:uppercase;font-weight:700;letter-spacing:.4px">🔴 Zero Compra</div>
+      <div id="ret-kpi-zero" style="font-size:22px;font-weight:900;color:#f87171;margin-top:4px">0</div>
+    </div>
+    <div class="card" style="padding:14px;border-left:3px solid #f59e0b">
+      <div style="font-size:11px;color:#fde68a;text-transform:uppercase;font-weight:700;letter-spacing:.4px">🟡 Baixo Volume</div>
+      <div id="ret-kpi-baixo" style="font-size:22px;font-weight:900;color:#fbbf24;margin-top:4px">0</div>
+    </div>
+    <div class="card" style="padding:14px;border-left:3px solid #10b981">
+      <div style="font-size:11px;color:#6ee7b7;text-transform:uppercase;font-weight:700;letter-spacing:.4px">🟢 Acima da Meta</div>
+      <div id="ret-kpi-reg" style="font-size:22px;font-weight:900;color:#34d399;margin-top:4px">0</div>
+    </div>
+  </div>
+
+  <!-- Barra de Meta + Filtros -->
+  <div class="card" style="padding:14px;margin-bottom:14px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;font-weight:700;color:#fff">Meta mínima mensal (R$):</span>
+        <input id="ret-meta-input" type="text" value="1500,00" onkeydown="if(event.key==='Enter')retAplicarMeta()"
+          style="width:105px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:8px;color:#fff;padding:6px 10px;font-size:13px;font-weight:700;outline:none">
+        <button onclick="retAplicarMeta()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">Aplicar</button>
+      </div>
+      <div id="ret-pills" style="display:flex;flex-wrap:wrap;gap:6px">
+        <button data-cat="Todos" onclick="retSetCat('Todos',this)" class="ret-pill" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer">Todos</button>
+        <button data-cat="retirada" onclick="retSetCat('retirada',this)" class="ret-pill" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer">⚠️ Para Retirada</button>
+        <button data-cat="inativo_equip" onclick="retSetCat('inativo_equip',this)" class="ret-pill" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer">⛔ Inativo c/ Equip.</button>
+        <button data-cat="critico" onclick="retSetCat('critico',this)" class="ret-pill" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer">🔴 Zero Compra</button>
+        <button data-cat="baixo" onclick="retSetCat('baixo',this)" class="ret-pill" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer">🟡 Baixo Volume</button>
+        <button data-cat="regular" onclick="retSetCat('regular',this)" class="ret-pill" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer">🟢 Regular</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+      <input id="ret-busca" type="text" placeholder="🔍 Buscar por código, nome fantasia, equipamento ou status..." oninput="retRenderTabela()"
+        style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 12px;font-size:13px;outline:none">
+      <select id="ret-filtro-cad" onchange="retRenderTabela()"
+        style="background:#0f1923;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 10px;font-size:13px;outline:none">
+        <option value="Todos">Todos Cadastros</option>
+        <option value="Ativo">✅ Somente Ativos</option>
+        <option value="Inativo">⛔ Somente Inativos</option>
+        <option value="Não informado">❓ Cadastro Não Informado</option>
+      </select>
+      <select id="ret-filtro-vend" onchange="retRenderTabela()"
+        style="background:#0f1923;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 10px;font-size:13px;outline:none">
+        <option value="Todos">Todos Vendedores</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="overflow-x:auto;max-height:64vh">
+      <table class="tbl" style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <thead style="position:sticky;top:0;background:#082040;z-index:5">
+          <tr>
+            <th style="width:65px;text-align:center">Cód</th>
+            <th>Nome Fantasia</th>
+            <th>Vendedor 1</th>
+            <th style="width:85px;text-align:center">Cadastro</th>
+            <th>Equipamentos</th>
+            <th style="width:135px;text-align:right">Último Mês</th>
+            <th style="width:145px;text-align:center">Situação Meta</th>
+            <th style="width:145px;text-align:center">Status Retirada</th>
+          </tr>
+        </thead>
+        <tbody id="ret-tbody"></tbody>
+      </table>
+    </div>
+    <div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-dim);flex-wrap:wrap;gap:6px">
+      <span id="ret-rodape">0 registros</span>
+      <span>Clique em qualquer cliente para alterar status de retirada, cadastro ou lançar faturamento mensal</span>
     </div>
   </div>
 </div>
@@ -8844,6 +8966,9 @@ function showTab(tab, el){
       renderVendorDetail(activeVendor);
     }
   }
+  if(tab==='retirada'){
+    initRetiradaTab();
+  }
   if(tab==='registrar'){
     const fromEl=document.getElementById('forms-dt-from');
     const toEl=document.getElementById('forms-dt-to');
@@ -9077,6 +9202,8 @@ function refreshTab(tab){
   if(btn){btn.classList.add('spinning');setTimeout(()=>btn.classList.remove('spinning'),700);}
   if(tab==='dashboard'){
     renderKPIs();renderRanking();
+  } else if(tab==='retirada'){
+    _loadMonitorRetiradaFromServer(true);
   } else if(tab==='analise'){
     if(activeVendor) renderVendorDetail(activeVendor);
   } else if(tab==='registrar'){
@@ -11817,6 +11944,10 @@ function applySession(user){
   if(!user.fullAccess&&user.role!=='TECNICO') document.body.classList.add('no-copy');
   else document.body.classList.add('admin-mode');
   // Técnicos e Placas: apenas para ANALISTA (admin) e técnicos
+  if(user.fullAccess || user.role==='MANUTENCAO'){
+    const nr=document.getElementById('nav-retirada'),br=document.getElementById('botnav-retirada');
+    if(nr)nr.style.display='';if(br)br.style.display='';
+  }
   if((user.fullAccess && !user.team && user.role!=='GERENTE') || user.role==='TECNICO'){
     const nt=document.getElementById('nav-tecnicos'),bt=document.getElementById('botnav-tecnicos');
     if(nt)nt.style.display='';if(bt)bt.style.display='';
@@ -11948,6 +12079,8 @@ function applyManutencaoMode(user){
   if(nm){nm.style.display='';nm.classList.add('active');}
   const bm=document.getElementById('botnav-manutencao');
   if(bm){bm.style.display='';bm.classList.add('active');}
+  const nr=document.getElementById('nav-retirada');if(nr)nr.style.display='';
+  const br=document.getElementById('botnav-retirada');if(br)br.style.display='';
   // Oculta topbar stats
   const tbs=document.querySelector('.topbar-stats');
   if(tbs) tbs.style.display='none';
@@ -12417,6 +12550,8 @@ async function _syncFromServer(){
   _syncReportes();
   // Novos clientes de manutenção
   _syncMnNovos();
+  // Monitoramento de Retirada de Equipamentos
+  _loadMonitorRetiradaFromServer(false);
 }
 
 async function syncManual(btn){
@@ -15124,6 +15259,634 @@ _applyStoredImports();
   }catch(e){}
 })();
 
+</script>
+
+<!-- ── Modal Ficha Retirada Equipamento ─────────────────── -->
+<div id="modal-retirada-ficha" onclick="if(event.target===this)retFecharModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#142238;border:1px solid rgba(255,255,255,.14);border-radius:16px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.65)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px">
+      <div>
+        <h3 id="ret-m-titulo" style="font-size:16px;font-weight:800;color:#fff;margin:0"></h3>
+        <div id="ret-m-sub" style="font-size:12px;color:rgba(255,255,255,.55);margin-top:3px"></div>
+      </div>
+      <button onclick="retFecharModal()" style="background:rgba(255,255,255,.08);border:none;border-radius:8px;color:#fff;width:30px;height:30px;font-size:16px;cursor:pointer">✕</button>
+    </div>
+
+    <div style="background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <label style="font-size:11px;color:rgba(255,255,255,.5);display:block;margin-bottom:4px;font-weight:700">STATUS NO CADASTRO</label>
+          <select id="ret-m-cad" style="width:100%;background:#0b1524;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 10px;font-size:13px">
+            <option value="Ativo">Ativo</option>
+            <option value="Inativo">Inativo</option>
+            <option value="Não informado">Não informado</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:rgba(255,255,255,.5);display:block;margin-bottom:4px;font-weight:700">AÇÃO / STATUS RETIRADA</label>
+          <select id="ret-m-status" style="width:100%;background:#0b1524;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 10px;font-size:13px">
+            <option value="Aguardando Análise">Aguardando Análise</option>
+            <option value="Notificar Vendedor">Notificar Vendedor</option>
+            <option value="Retirada Solicitada">Retirada Solicitada</option>
+            <option value="Equipamento Retirado">Equipamento Retirado</option>
+            <option value="Manter Equipamento">Manter Equipamento</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:10px">
+        <label style="font-size:11px;color:rgba(255,255,255,.5);display:block;margin-bottom:4px;font-weight:700">OBSERVAÇÃO</label>
+        <input id="ret-m-obs" type="text" placeholder="Ex: aguardando pedido da semana, OS de retirada..."
+          style="width:100%;background:#0b1524;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 10px;font-size:13px">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button onclick="retExcluirClienteModal()" style="background:transparent;border:1px solid rgba(239,68,68,.5);color:#fca5a5;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:700;cursor:pointer">Excluir Cliente</button>
+        <button onclick="retSalvarFichaModal()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer">Salvar Alterações</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.55);text-transform:uppercase;margin-bottom:6px">Equipamentos Instalados</div>
+      <div id="ret-m-equip" style="background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;font-size:13px;color:#e2e8f0;line-height:1.6"></div>
+    </div>
+
+    <div>
+      <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.55);text-transform:uppercase;margin-bottom:6px">Histórico de Vendas Mensais</div>
+      <div id="ret-m-vendas" style="background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;font-size:12px;font-family:monospace;color:#e2e8f0;max-height:150px;overflow-y:auto;line-height:1.6;margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="ret-m-novo-mes" type="text" placeholder="Mês (ex: 11/2026)" style="width:135px;background:#0b1524;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 10px;font-size:12px">
+        <input id="ret-m-novo-val" type="text" placeholder="Valor (ex: 3500,00)" style="flex:1;min-width:130px;background:#0b1524;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 10px;font-size:12px">
+        <button onclick="retSalvarMesModal()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer">Salvar Mês</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   MONITORAMENTO DE RETIRADA DE EQUIPAMENTOS (Supabase crm_data)
+───────────────────────────────────────────────────────────── */
+let _retStore = { meta_minima: 1500, atualizado_em: '', clientes: {} };
+let _retFiltroCat = 'Todos';
+let _retListaConsolidada = [];
+let _retCodAberto = null;
+
+const _RET_MESES_PT = {
+  jan:1, janeiro:1, fev:2, fevereiro:2, mar:3, marco:3, 'março':3,
+  abr:4, abril:4, mai:5, maio:5, jun:6, junho:6, jul:7, julho:7,
+  ago:8, agosto:8, set:9, setembro:9, out:10, outubro:10,
+  nov:11, novembro:11, dez:12, dezembro:12
+};
+
+function _retLoadLocal(){
+  try{
+    const raw = localStorage.getItem('crm_monitor_retirada');
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && typeof p === 'object' && p.clientes) _retStore = p;
+    }
+  }catch(e){}
+}
+
+function _retSaveAll(){
+  _retStore.atualizado_em = new Date().toLocaleString('pt-BR');
+  try{ localStorage.setItem('crm_monitor_retirada', JSON.stringify(_retStore)); }catch(e){}
+  _dbSave('monitor_retirada', _retStore);
+}
+
+async function _loadMonitorRetiradaFromServer(forceRender){
+  _retLoadLocal();
+  try{
+    const r = await fetch(`${_SB_URL}/rest/v1/crm_data?key=eq.monitor_retirada&select=value`, { headers: _SB_H, cache: 'no-store' });
+    const rows = await r.json();
+    if(Array.isArray(rows) && rows.length > 0 && rows[0].value){
+      const srv = JSON.parse(rows[0].value);
+      if(srv && typeof srv === 'object' && srv.clientes){
+        _retStore = srv;
+        if(!_retStore.meta_minima) _retStore.meta_minima = 1500;
+        try{ localStorage.setItem('crm_monitor_retirada', JSON.stringify(_retStore)); }catch(e){}
+      }
+    }
+  }catch(e){ console.warn('[Retirada sync]', e); }
+  if(forceRender || document.getElementById('tab-retirada')?.classList.contains('active')){
+    retReprocessar();
+  }
+}
+
+function initRetiradaTab(){
+  _retLoadLocal();
+  retReprocessar();
+  _loadMonitorRetiradaFromServer(true);
+}
+
+function _retFmtBRL(v){
+  return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function _retFmtComp(comp){
+  if(!comp || !comp.includes('-')) return comp || '';
+  const [a, m] = comp.split('-');
+  return `${m}/${a}`;
+}
+
+function _retNormCod(v){
+  if(v === null || v === undefined) return '';
+  let s = String(v).trim();
+  if(s.endsWith('.0')) s = s.slice(0, -2);
+  return /^\d+$/.test(s) ? String(parseInt(s, 10)) : s;
+}
+
+function _retNormVal(v){
+  if(v === null || v === undefined || typeof v === 'boolean') return null;
+  if(typeof v === 'number') return isNaN(v) ? null : v;
+  let s = String(v).trim().replace(/R\$/g, '').replace(/\s+/g, '');
+  if(!s || s === '-') return null;
+  if(s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+  else if(s.includes(',')) s = s.replace(',', '.');
+  const n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+
+function _retNormComp(v){
+  if(v === null || v === undefined) return null;
+  if(typeof v === 'number' && v > 20000 && v < 80000 && typeof XLSX !== 'undefined'){
+    const dt = XLSX.SSF.parse_date_code(v);
+    if(dt && dt.y && dt.m) return `${String(dt.y).padStart(4,'0')}-${String(dt.m).padStart(2,'0')}`;
+  }
+  const s = String(v).trim().toLowerCase();
+  if(!s) return null;
+  let m = s.match(/^(\d{4})[-/](\d{1,2})$/);
+  if(m) return `${m[1]}-${m[2].padStart(2,'0')}`;
+  m = s.match(/^(\d{1,2})[-/](\d{2,4})$/);
+  if(m){
+    let ano = parseInt(m[2], 10); if(ano < 100) ano += 2000;
+    const mes = parseInt(m[1], 10);
+    if(mes >= 1 && mes <= 12) return `${ano}-${String(mes).padStart(2,'0')}`;
+  }
+  m = s.match(/^([a-zç]+)[-/](\d{2,4})$/);
+  if(m && _RET_MESES_PT[m[1]]){
+    let ano = parseInt(m[2], 10); if(ano < 100) ano += 2000;
+    return `${ano}-${String(_RET_MESES_PT[m[1]]).padStart(2,'0')}`;
+  }
+  return null;
+}
+
+function _retInterpAtivo(v){
+  if(v === null || v === undefined) return null;
+  const s = String(v).trim().toLowerCase();
+  if(!s) return null;
+  if(['inativo','inativa','nao','não','n','0','false','bloqueado','cancelado'].includes(s)) return 'Inativo';
+  if(['ativo','ativa','sim','s','1','true','ok'].includes(s)) return 'Ativo';
+  if(s.includes('inativ')) return 'Inativo';
+  if(s.includes('ativ')) return 'Ativo';
+  return null;
+}
+
+function retReprocessar(){
+  const meta = Number(_retStore.meta_minima || 1500);
+  const metaInp = document.getElementById('ret-meta-input');
+  if(metaInp) metaInp.value = meta.toFixed(2).replace('.', ',');
+
+  const clientesObj = _retStore.clientes || {};
+  const arr = Object.values(clientesObj);
+
+  let ultimaCompGeral = null;
+  for(const c of arr){
+    for(const comp of Object.keys(c.vendas || {})){
+      if(!ultimaCompGeral || comp > ultimaCompGeral) ultimaCompGeral = comp;
+    }
+  }
+
+  _retListaConsolidada = arr.map(c => {
+    const eqs = Array.isArray(c.equipamentos) ? c.equipamentos : [];
+    const totalEquip = eqs.reduce((s, e) => s + (Number(e.quantidade) || 0), 0);
+    const temEquip = totalEquip > 0;
+    const equipsTexto = eqs.length ? eqs.map(e => `${e.quantidade}x ${e.descricao}`).join('  |  ') : 'Nenhum equipamento';
+
+    const vendasMap = c.vendas || {};
+    const compsOrdenadas = Object.keys(vendasMap).sort((a, b) => b.localeCompare(a));
+    const ult3 = compsOrdenadas.slice(0, 3);
+    const media3m = ult3.length ? ult3.reduce((s, k) => s + Number(vendasMap[k] || 0), 0) / ult3.length : 0;
+
+    let valorRef = null;
+    let vendaRefTexto = 'Sem planilha';
+    if(ultimaCompGeral){
+      valorRef = vendasMap[ultimaCompGeral] !== undefined ? Number(vendasMap[ultimaCompGeral]) : 0;
+      vendaRefTexto = `${_retFmtComp(ultimaCompGeral)}: ${_retFmtBRL(valorRef)}`;
+    }
+
+    const statusCad = c.status_cadastro || 'Não informado';
+    let categoria = 'sem_equip';
+    let situacaoTexto = '⚪ SEM EQUIP.';
+    if(!temEquip){
+      categoria = 'sem_equip';
+      situacaoTexto = '⚪ SEM EQUIP.';
+    } else if(statusCad === 'Inativo'){
+      categoria = 'inativo_equip';
+      situacaoTexto = '⛔ INATIVO C/ EQUIP.';
+    } else if(valorRef === null){
+      categoria = 'sem_dados';
+      situacaoTexto = '⚪ SEM VENDAS';
+    } else if(valorRef <= 0){
+      categoria = 'critico';
+      situacaoTexto = '🔴 ZERO COMPRA';
+    } else if(valorRef < meta){
+      categoria = 'baixo';
+      situacaoTexto = '🟡 BAIXO VOLUME';
+    } else {
+      categoria = 'regular';
+      situacaoTexto = '🟢 REGULAR';
+    }
+
+    return {
+      ...c,
+      status_cadastro: statusCad,
+      status_retirada: c.status_retirada || 'Aguardando Análise',
+      observacao: c.observacao || '',
+      tem_equip: temEquip,
+      equipamentos_lista: eqs,
+      equipamentos_texto: equipsTexto,
+      vendas_map: vendasMap,
+      comps_ordenadas: compsOrdenadas,
+      ultima_comp: ultimaCompGeral,
+      valor_ref: valorRef ?? 0,
+      venda_ref_texto: vendaRefTexto,
+      media_3m: media3m,
+      categoria,
+      situacao_texto: situacaoTexto
+    };
+  });
+
+  _retListaConsolidada.sort((a, b) => {
+    const na = parseInt(a.codigo, 10), nb = parseInt(b.codigo, 10);
+    if(!isNaN(na) && !isNaN(nb)) return na - nb;
+    return String(a.codigo).localeCompare(String(b.codigo));
+  });
+
+  const selVend = document.getElementById('ret-filtro-vend');
+  if(selVend){
+    const atual = selVend.value;
+    const vends = [...new Set(_retListaConsolidada.map(c => (c.vendedor || '').trim()).filter(Boolean))].sort();
+    selVend.innerHTML = '<option value="Todos">Todos Vendedores</option>' + vends.map(v => `<option value="${v}">${v}</option>`).join('');
+    if(vends.includes(atual)) selVend.value = atual;
+  }
+
+  const sub = document.getElementById('ret-subtitulo');
+  if(sub){
+    sub.textContent = ultimaCompGeral
+      ? `${_retListaConsolidada.length} clientes na base · Último fechamento: ${_retFmtComp(ultimaCompGeral)}`
+      : `${_retListaConsolidada.length} clientes na base`;
+  }
+
+  retRenderTabela();
+}
+
+function retSetCat(cat, btn){
+  _retFiltroCat = cat;
+  document.querySelectorAll('.ret-pill').forEach(b => {
+    b.style.background = 'rgba(255,255,255,.08)';
+    b.style.color = 'rgba(255,255,255,.75)';
+  });
+  if(btn){ btn.style.background = '#2563eb'; btn.style.color = '#fff'; }
+  retRenderTabela();
+}
+
+function retAplicarMeta(){
+  const val = _retNormVal(document.getElementById('ret-meta-input')?.value);
+  if(val === null || val < 0){ alert('Informe um valor válido para a meta mínima (ex: 1500,00).'); return; }
+  _retStore.meta_minima = val;
+  _retSaveAll();
+  retReprocessar();
+}
+
+function retRenderTabela(){
+  const setTxt = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
+  setTxt('ret-kpi-equip', _retListaConsolidada.filter(c => c.tem_equip).length);
+  setTxt('ret-kpi-inat', _retListaConsolidada.filter(c => c.categoria === 'inativo_equip').length);
+  setTxt('ret-kpi-zero', _retListaConsolidada.filter(c => c.categoria === 'critico').length);
+  setTxt('ret-kpi-baixo', _retListaConsolidada.filter(c => c.categoria === 'baixo').length);
+  setTxt('ret-kpi-reg', _retListaConsolidada.filter(c => c.categoria === 'regular').length);
+
+  const termo = (document.getElementById('ret-busca')?.value || '').trim().toLowerCase();
+  const filtroCad = document.getElementById('ret-filtro-cad')?.value || 'Todos';
+  const filtroVend = document.getElementById('ret-filtro-vend')?.value || 'Todos';
+
+  const filtrados = _retListaConsolidada.filter(c => {
+    if(_retFiltroCat === 'retirada' && !['inativo_equip','critico','baixo'].includes(c.categoria)) return false;
+    if(['inativo_equip','critico','baixo','regular'].includes(_retFiltroCat) && c.categoria !== _retFiltroCat) return false;
+    if(filtroCad !== 'Todos' && c.status_cadastro !== filtroCad) return false;
+    if(filtroVend !== 'Todos' && (c.vendedor || '').trim() !== filtroVend) return false;
+    if(termo){
+      const alvo = `${c.codigo} ${c.nome_fantasia} ${c.vendedor} ${c.equipamentos_texto} ${c.status_retirada}`.toLowerCase();
+      if(!alvo.includes(termo)) return false;
+    }
+    return true;
+  });
+
+  const bgCat = {
+    inativo_equip: 'background:rgba(244,63,94,.16)',
+    critico: 'background:rgba(239,68,68,.13)',
+    baixo: 'background:rgba(245,158,11,.12)',
+    regular: '',
+    sem_equip: 'opacity:.65',
+    sem_dados: ''
+  };
+
+  const tbody = document.getElementById('ret-tbody');
+  if(!tbody) return;
+  tbody.innerHTML = filtrados.map(c => {
+    const badgeCad = c.status_cadastro === 'Ativo'
+      ? '<span style="background:rgba(16,185,129,.18);color:#6ee7b7;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">Ativo</span>'
+      : c.status_cadastro === 'Inativo'
+        ? '<span style="background:rgba(244,63,94,.22);color:#fda4af;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">Inativo</span>'
+        : '<span style="color:rgba(255,255,255,.35);font-size:11px">N/D</span>';
+
+    return `<tr onclick="retAbrirModal('${String(c.codigo).replace(/'/g,"\\'")}')" style="cursor:pointer;${bgCat[c.categoria] || ''}">
+      <td style="text-align:center;font-family:monospace;font-weight:700;color:#fff">${c.codigo}</td>
+      <td style="font-weight:600;color:#fff">${c.nome_fantasia || ''}</td>
+      <td>${c.vendedor || '—'}</td>
+      <td style="text-align:center">${badgeCad}</td>
+      <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${(c.equipamentos_texto||'').replace(/"/g,'&quot;')}">${c.equipamentos_texto}</td>
+      <td style="text-align:right;font-family:monospace">${c.venda_ref_texto}</td>
+      <td style="text-align:center;font-weight:700;font-size:11.5px">${c.situacao_texto}</td>
+      <td style="text-align:center;font-size:11.5px">${c.status_retirada}</td>
+    </tr>`;
+  }).join('');
+
+  setTxt('ret-rodape', `Exibindo ${filtrados.length} de ${_retListaConsolidada.length} cliente(s)`);
+}
+
+function retAbrirModal(cod){
+  const c = _retListaConsolidada.find(x => String(x.codigo) === String(cod));
+  if(!c) return;
+  _retCodAberto = String(c.codigo);
+
+  document.getElementById('ret-m-titulo').textContent = `[${c.codigo}] ${c.nome_fantasia}`;
+  document.getElementById('ret-m-sub').textContent = `Vendedor: ${c.vendedor || 'Não informado'} · Situação: ${c.situacao_texto} · Média 3m: ${_retFmtBRL(c.media_3m)}`;
+  document.getElementById('ret-m-cad').value = c.status_cadastro;
+  document.getElementById('ret-m-status').value = c.status_retirada;
+  document.getElementById('ret-m-obs').value = c.observacao || '';
+
+  document.getElementById('ret-m-equip').innerHTML = c.equipamentos_lista.length
+    ? c.equipamentos_lista.map(e => `<div>• <strong>${e.quantidade}x</strong> ${e.descricao}</div>`).join('')
+    : '<span style="color:rgba(255,255,255,.4)">Nenhum equipamento cadastrado.</span>';
+
+  const vBox = document.getElementById('ret-m-vendas');
+  if(!c.comps_ordenadas.length){
+    vBox.innerHTML = '<span style="color:rgba(255,255,255,.4)">Nenhuma venda mensal lançada.</span>';
+  } else {
+    const meta = Number(_retStore.meta_minima || 1500);
+    const total = c.comps_ordenadas.reduce((s, k) => s + Number(c.vendas_map[k] || 0), 0);
+    vBox.innerHTML = c.comps_ordenadas.map(k => {
+      const val = Number(c.vendas_map[k] || 0);
+      const flag = (c.tem_equip && val < meta) ? ' <span style="color:#fbbf24">[ABAIXO DA META]</span>' : '';
+      return `<div>${_retFmtComp(k).padEnd(10, ' ')} → ${_retFmtBRL(val)}${flag}</div>`;
+    }).join('') + `<div style="border-top:1px solid rgba(255,255,255,.12);margin-top:6px;padding-top:4px;font-weight:700;color:#fff">Total      → ${_retFmtBRL(total)}</div>`;
+  }
+
+  document.getElementById('modal-retirada-ficha').style.display = 'flex';
+}
+
+function retFecharModal(){
+  document.getElementById('modal-retirada-ficha').style.display = 'none';
+  _retCodAberto = null;
+}
+
+function retSalvarFichaModal(){
+  if(!_retCodAberto || !_retStore.clientes[_retCodAberto]) return;
+  const cli = _retStore.clientes[_retCodAberto];
+  cli.status_cadastro = document.getElementById('ret-m-cad').value;
+  cli.status_retirada = document.getElementById('ret-m-status').value;
+  cli.observacao = document.getElementById('ret-m-obs').value.trim();
+  _retSaveAll();
+  retReprocessar();
+  retAbrirModal(_retCodAberto);
+}
+
+function retSalvarMesModal(){
+  if(!_retCodAberto || !_retStore.clientes[_retCodAberto]) return;
+  const comp = _retNormComp(document.getElementById('ret-m-novo-mes').value);
+  const val = _retNormVal(document.getElementById('ret-m-novo-val').value);
+  if(!comp || val === null){ alert('Informe o mês (ex: 11/2026) e o valor fechado.'); return; }
+  const cli = _retStore.clientes[_retCodAberto];
+  if(!cli.vendas) cli.vendas = {};
+  cli.vendas[comp] = val;
+  document.getElementById('ret-m-novo-mes').value = '';
+  document.getElementById('ret-m-novo-val').value = '';
+  _retSaveAll();
+  retReprocessar();
+  retAbrirModal(_retCodAberto);
+}
+
+function retExcluirClienteModal(){
+  if(!_retCodAberto || !_retStore.clientes[_retCodAberto]) return;
+  const cli = _retStore.clientes[_retCodAberto];
+  if(!confirm(`Remover o cliente [${_retCodAberto}] ${cli.nome_fantasia} do monitoramento?`)) return;
+  delete _retStore.clientes[_retCodAberto];
+  _retSaveAll();
+  retFecharModal();
+  retReprocessar();
+}
+
+function _retFindHeader(linhas){
+  const keys = ['codigo','código','cod','cód','cod.','cód.','id'];
+  for(let i = 0; i < Math.min(10, linhas.length); i++){
+    const row = (linhas[i] || []).map(c => String(c || '').trim().toLowerCase());
+    if(row.some(c => keys.includes(c))) return i;
+  }
+  return 0;
+}
+
+async function retImportarAtivos(input){
+  const file = input.files?.[0];
+  if(!file) return;
+  try{
+    if(typeof XLSX === 'undefined') throw new Error('Biblioteca Excel ainda carregando. Tente novamente em 2 segundos.');
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+    if(linhas.length < 2) throw new Error('Planilha vazia.');
+
+    const idxCab = _retFindHeader(linhas);
+    const cab = (linhas[idxCab] || []).map(c => String(c || '').trim().toLowerCase());
+    const idxCod = cab.findIndex(h => ['codigo','código','cod','cód','cod.','cód.','id'].includes(h));
+    if(idxCod === -1) throw new Error("Coluna 'COD' ou 'Código' não encontrada.");
+
+    const idxNome = cab.findIndex((h, i) => i !== idxCod && (h.includes('fantasia') || h.includes('nome') || h.includes('cliente')));
+    const idxVend = cab.findIndex((h, i) => i !== idxCod && h.includes('vendedor'));
+    const idxAtivo = cab.findIndex((h, i) => i !== idxCod && (h.includes('ativo') || h.includes('situa') || h.includes('status')));
+
+    let ativos = 0, inativos = 0;
+    const codsPlan = new Set();
+
+    for(let r = idxCab + 1; r < linhas.length; r++){
+      const row = linhas[r]; if(!row) continue;
+      const cod = _retNormCod(row[idxCod]); if(!cod) continue;
+      const st = idxAtivo !== -1 ? _retInterpAtivo(row[idxAtivo]) : 'Ativo';
+      if(!st) continue;
+      codsPlan.add(cod);
+
+      const ex = _retStore.clientes[cod] || {
+        codigo: cod, nome_fantasia: '', vendedor: '',
+        status_cadastro: 'Não informado', status_retirada: 'Aguardando Análise',
+        observacao: '', equipamentos: [], vendas: {}
+      };
+      const nomeP = idxNome !== -1 && row[idxNome] ? String(row[idxNome]).trim() : '';
+      const vendP = idxVend !== -1 && row[idxVend] ? String(row[idxVend]).trim() : '';
+      if((!ex.nome_fantasia || ex.nome_fantasia === '(Aguardando extração)') && nomeP) ex.nome_fantasia = nomeP;
+      if(!ex.vendedor && vendP) ex.vendedor = vendP;
+      ex.status_cadastro = st;
+      _retStore.clientes[cod] = ex;
+      if(st === 'Ativo') ativos++; else inativos++;
+    }
+
+    if(idxAtivo === -1 && codsPlan.size > 0){
+      const ausentes = Object.keys(_retStore.clientes).filter(c => !codsPlan.has(c));
+      if(ausentes.length > 0 && confirm(`A planilha contém ${ativos} ativos sem coluna de 'Inativo'. Marcar os outros ${ausentes.length} clientes do banco como Inativos?`)){
+        ausentes.forEach(c => { _retStore.clientes[c].status_cadastro = 'Inativo'; inativos++; });
+      }
+    }
+
+    _retSaveAll();
+    retReprocessar();
+    alert(`Cadastro atualizado: ${ativos} ativo(s) e ${inativos} inativo(s)!`);
+  }catch(err){
+    alert('Erro ao importar ativos: ' + (err.message || err));
+  }
+  input.value = '';
+}
+
+async function retImportarVendas(input){
+  const file = input.files?.[0];
+  if(!file) return;
+  try{
+    if(typeof XLSX === 'undefined') throw new Error('Biblioteca Excel ainda carregando. Tente novamente em 2 segundos.');
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+    if(linhas.length < 2) throw new Error('Planilha vazia.');
+
+    const idxCab = _retFindHeader(linhas);
+    const cabRaw = linhas[idxCab] || [];
+    const cab = cabRaw.map(c => String(c || '').trim().toLowerCase());
+    const idxCod = cab.findIndex(h => ['codigo','código','cod','cód','cod.','cód.','id'].includes(h));
+    if(idxCod === -1) throw new Error("Coluna 'Código' não encontrada.");
+
+    const idxNome = cab.findIndex((h, i) => i !== idxCod && (h.includes('fantasia') || h.includes('nome') || h.includes('cliente')));
+    const idxMes = cab.findIndex(h => ['mes','mês','competencia','competência','periodo','período','data','mes/ano','mês/ano'].includes(h));
+    const idxVal = cab.findIndex(h => h.includes('valor') || h.includes('venda') || h.includes('faturamento') || h.includes('total'));
+
+    let importados = 0;
+    const ensureCli = (cod, nome) => {
+      if(!_retStore.clientes[cod]){
+        _retStore.clientes[cod] = {
+          codigo: cod, nome_fantasia: nome || '(Aguardando extração)', vendedor: '',
+          status_cadastro: 'Não informado', status_retirada: 'Aguardando Análise',
+          observacao: '', equipamentos: [], vendas: {}
+        };
+      }
+      if(!_retStore.clientes[cod].vendas) _retStore.clientes[cod].vendas = {};
+    };
+
+    if(idxMes !== -1 && idxVal !== -1){
+      for(let r = idxCab + 1; r < linhas.length; r++){
+        const row = linhas[r]; if(!row) continue;
+        const cod = _retNormCod(row[idxCod]);
+        const comp = _retNormComp(row[idxMes]);
+        const val = _retNormVal(row[idxVal]);
+        if(!cod || !comp || val === null) continue;
+        const nome = idxNome !== -1 && row[idxNome] ? String(row[idxNome]).trim() : '';
+        ensureCli(cod, nome);
+        _retStore.clientes[cod].vendas[comp] = val;
+        importados++;
+      }
+    } else {
+      const colsMes = [];
+      cabRaw.forEach((cel, i) => {
+        if(i === idxCod || i === idxNome) return;
+        const comp = _retNormComp(cel);
+        if(comp) colsMes.push({ idx: i, comp });
+      });
+      if(!colsMes.length) throw new Error('Colunas de mês/valor não reconhecidas.');
+      for(let r = idxCab + 1; r < linhas.length; r++){
+        const row = linhas[r]; if(!row) continue;
+        const cod = _retNormCod(row[idxCod]); if(!cod) continue;
+        const nome = idxNome !== -1 && row[idxNome] ? String(row[idxNome]).trim() : '';
+        for(const cm of colsMes){
+          const val = _retNormVal(row[cm.idx]);
+          if(val !== null){
+            ensureCli(cod, nome);
+            _retStore.clientes[cod].vendas[cm.comp] = val;
+            importados++;
+          }
+        }
+      }
+    }
+
+    _retSaveAll();
+    retReprocessar();
+    alert(`${importados} lançamento(s) de vendas mensais importados!`);
+  }catch(err){
+    alert('Erro ao importar vendas: ' + (err.message || err));
+  }
+  input.value = '';
+}
+
+function retExportarExcel(){
+  if(typeof XLSX === 'undefined'){ alert('Biblioteca Excel ainda carregando.'); return; }
+  const wb = XLSX.utils.book_new();
+  const meta = Number(_retStore.meta_minima || 1500);
+  const prio = { inativo_equip: 0, critico: 1, baixo: 2 };
+
+  const alertas = _retListaConsolidada
+    .filter(c => c.tem_equip && prio[c.categoria] !== undefined)
+    .sort((a, b) => prio[a.categoria] - prio[b.categoria] || a.valor_ref - b.valor_ref)
+    .map(c => ({
+      'Código': c.codigo,
+      'Nome Fantasia': c.nome_fantasia,
+      'Vendedor 1': c.vendedor,
+      'Cadastro': c.status_cadastro,
+      'Situação': c.situacao_texto,
+      'Equipamentos': c.equipamentos_texto,
+      'Último Mês': _retFmtComp(c.ultima_comp),
+      'Venda Último Mês': c.valor_ref,
+      'Meta Mínima': meta,
+      'Média 3 Meses': Number(c.media_3m.toFixed(2)),
+      'Status Retirada': c.status_retirada,
+      'Observação': c.observacao
+    }));
+
+  const abaEquip = [];
+  for(const c of _retListaConsolidada){
+    if(!c.equipamentos_lista.length){
+      abaEquip.push({
+        'Código': c.codigo, 'Nome Fantasia': c.nome_fantasia, 'Vendedor 1': c.vendedor,
+        'Cadastro': c.status_cadastro, 'Qtd': '', 'Equipamento': 'Nenhum equipamento identificado'
+      });
+    } else {
+      for(const eq of c.equipamentos_lista){
+        abaEquip.push({
+          'Código': c.codigo, 'Nome Fantasia': c.nome_fantasia, 'Vendedor 1': c.vendedor,
+          'Cadastro': c.status_cadastro, 'Qtd': eq.quantidade, 'Equipamento': eq.descricao
+        });
+      }
+    }
+  }
+
+  const abaVendas = [];
+  for(const c of _retListaConsolidada){
+    for(const comp of c.comps_ordenadas){
+      abaVendas.push({
+        'Código': c.codigo, 'Nome Fantasia': c.nome_fantasia, 'Vendedor 1': c.vendedor,
+        'Mês/Ano': _retFmtComp(comp), 'Valor Fechado': Number(c.vendas_map[comp] || 0)
+      });
+    }
+  }
+
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(alertas), 'Alerta Retirada');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(abaEquip), 'Clientes e Equipamentos');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(abaVendas), 'Vendas Mensais');
+  XLSX.writeFile(wb, 'monitoramento_retirada_valochi.xlsx');
+}
 </script>
 
 <!-- ── Modal Import PDF ─────────────────────────────────── -->
