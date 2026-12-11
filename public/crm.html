@@ -1751,8 +1751,9 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
             <th>Vendedor 1</th>
             <th style="width:85px;text-align:center">Cadastro</th>
             <th>Equipamentos</th>
-            <th style="width:135px;text-align:right">Mês Atual</th>
-            <th style="width:145px;text-align:center">Situação Meta</th>
+            <th id="ret-th-ant" style="width:120px;text-align:right">Mês Anterior</th>
+            <th id="ret-th-atual" style="width:120px;text-align:right">Mês Atual</th>
+            <th style="width:145px;text-align:center">Situação Meta<div style="font-size:9.5px;font-weight:500;opacity:.6">pelo mês anterior</div></th>
             <th style="width:145px;text-align:center">Status Retirada</th>
           </tr>
         </thead>
@@ -15454,12 +15455,15 @@ function retReprocessar(){
   const clientesObj = _retStore.clientes || {};
   const arr = Object.values(clientesObj);
 
-  // Coluna sempre no mês atual; valores vêm do sistema (VENDAS_CLIENTES_MES, atualizado a cada PDF de vendas)
+  // Classificação pelo mês anterior (fechado); mês atual (parcial) exibido ao lado.
+  // Valores do sistema (VENDAS_CLIENTES_MES, atualizado a cada PDF de vendas) têm prioridade sobre os importados.
   const _hoje = new Date();
   const compAtual = `${_hoje.getFullYear()}-${String(_hoje.getMonth() + 1).padStart(2, '0')}`;
+  const _ant = new Date(_hoje.getFullYear(), _hoje.getMonth() - 1, 1);
+  const compAnterior = `${_ant.getFullYear()}-${String(_ant.getMonth() + 1).padStart(2, '0')}`;
   const sysVendas = (typeof VENDAS_CLIENTES_MES !== 'undefined' && VENDAS_CLIENTES_MES) ? VENDAS_CLIENTES_MES : {};
   const sysAtual = sysVendas[compAtual] || null;
-  const ultimaCompGeral = compAtual;
+  const ultimaCompGeral = compAnterior;
 
   _retListaConsolidada = arr.map(c => {
     const eqs = Array.isArray(c.equipamentos) ? c.equipamentos : [];
@@ -15479,10 +15483,16 @@ function retReprocessar(){
     const media3m = ult3.length ? ult3.reduce((s, k) => s + Number(vendasMap[k] || 0), 0) / ult3.length : 0;
 
     let valorRef = null;
-    let vendaRefTexto = `${_retFmtComp(compAtual)}: aguardando dados`;
+    let vendaRefTexto = 'sem dados';
+    if(vendasMap[compAnterior] !== undefined){
+      valorRef = Number(vendasMap[compAnterior]);
+      vendaRefTexto = _retFmtBRL(valorRef);
+    }
+    let valorAtual = null;
+    let vendaAtualTexto = 'aguardando dados';
     if(vendasMap[compAtual] !== undefined){
-      valorRef = Number(vendasMap[compAtual]);
-      vendaRefTexto = `${_retFmtComp(compAtual)}: ${_retFmtBRL(valorRef)}`;
+      valorAtual = Number(vendasMap[compAtual]);
+      vendaAtualTexto = _retFmtBRL(valorAtual);
     }
 
     const statusCad = c.status_cadastro || 'Não informado';
@@ -15496,7 +15506,7 @@ function retReprocessar(){
       situacaoTexto = '⛔ INATIVO C/ EQUIP.';
     } else if(valorRef === null){
       categoria = 'sem_dados';
-      situacaoTexto = '⚪ AGUARDANDO DADOS';
+      situacaoTexto = '⚪ SEM DADOS';
     } else if(valorRef <= 0){
       categoria = 'critico';
       situacaoTexto = '🔴 ZERO COMPRA';
@@ -15521,6 +15531,9 @@ function retReprocessar(){
       ultima_comp: ultimaCompGeral,
       valor_ref: valorRef ?? 0,
       venda_ref_texto: vendaRefTexto,
+      comp_atual: compAtual,
+      valor_atual: valorAtual,
+      venda_atual_texto: vendaAtualTexto,
       media_3m: media3m,
       categoria,
       situacao_texto: situacaoTexto
@@ -15544,9 +15557,13 @@ function retReprocessar(){
   const sub = document.getElementById('ret-subtitulo');
   if(sub){
     sub.textContent = ultimaCompGeral
-      ? `${_retListaConsolidada.length} clientes na base · Mês atual: ${_retFmtComp(ultimaCompGeral)}` + (sysAtual ? ` (vendas do sistema até ${sysAtual.atualizado || '—'})` : ' (aguardando vendas do mês no sistema)')
+      ? `${_retListaConsolidada.length} clientes na base · Classificação pelo mês anterior: ${_retFmtComp(compAnterior)} · Mês atual: ${_retFmtComp(compAtual)}` + (sysAtual ? ` (vendas do sistema até ${sysAtual.atualizado || '—'})` : ' (aguardando vendas do mês no sistema)')
       : `${_retListaConsolidada.length} clientes na base`;
   }
+
+  const thA = document.getElementById('ret-th-ant'), thB = document.getElementById('ret-th-atual');
+  if(thA) thA.textContent = `Mês Anterior (${_retFmtComp(compAnterior)})`;
+  if(thB) thB.textContent = `Mês Atual (${_retFmtComp(compAtual)})`;
 
   retRenderTabela();
 }
@@ -15618,6 +15635,7 @@ function retRenderTabela(){
       <td style="text-align:center">${badgeCad}</td>
       <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${(c.equipamentos_texto||'').replace(/"/g,'&quot;')}">${c.equipamentos_texto}</td>
       <td style="text-align:right;font-family:monospace">${c.venda_ref_texto}</td>
+      <td style="text-align:right;font-family:monospace;opacity:.8">${c.venda_atual_texto}</td>
       <td style="text-align:center;font-weight:700;font-size:11.5px">${c.situacao_texto}</td>
       <td style="text-align:center;font-size:11.5px">${c.status_retirada}</td>
     </tr>`;
@@ -15650,7 +15668,7 @@ function retAbrirModal(cod){
     vBox.innerHTML = c.comps_ordenadas.map(k => {
       const val = Number(c.vendas_map[k] || 0);
       const flag = (c.tem_equip && val < meta) ? ' <span style="color:#fbbf24">[ABAIXO DA META]</span>' : '';
-      const parcial = k === c.ultima_comp ? ' <span style="color:rgba(255,255,255,.45)">(mês atual, parcial)</span>' : '';
+      const parcial = k === c.comp_atual ? ' <span style="color:rgba(255,255,255,.45)">(mês atual, parcial)</span>' : '';
       return `<div>${_retFmtComp(k).padEnd(10, ' ')} → ${_retFmtBRL(val)}${parcial}${flag}</div>`;
     }).join('') + `<div style="border-top:1px solid rgba(255,255,255,.12);margin-top:6px;padding-top:4px;font-weight:700;color:#fff">Total      → ${_retFmtBRL(total)}</div>`;
   }
@@ -15859,8 +15877,10 @@ function retExportarExcel(){
       'Cadastro': c.status_cadastro,
       'Situação': c.situacao_texto,
       'Equipamentos': c.equipamentos_texto,
-      'Mês Atual': _retFmtComp(c.ultima_comp),
-      'Venda Mês Atual': c.valor_ref,
+      'Mês Anterior': _retFmtComp(c.ultima_comp),
+      'Venda Mês Anterior': c.valor_ref,
+      'Mês Atual (parcial)': _retFmtComp(c.comp_atual),
+      'Venda Mês Atual': c.valor_atual ?? '',
       'Meta Mínima': meta,
       'Média 3 Meses': Number(c.media_3m.toFixed(2)),
       'Status Retirada': c.status_retirada,
