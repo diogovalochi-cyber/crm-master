@@ -16146,6 +16146,17 @@ function retExportarExcel(){
   var _rrOrig=renderRanking;
   renderRanking=function(){var r=_rrOrig.apply(this,arguments);try{_railUpdate();}catch(e){console.warn('[rail]',e);}return r;};
 })();
+function _railDiaSel(di){window._railDia=di;try{_railUpdate();}catch(e){}}
+function _railAbrirAgenda(){
+  var n=document.getElementById('nav-tecnicos');if(!n)return;
+  if(typeof showTab==='function')showTab('tecnicos',n);
+  var b=document.getElementById('tec-btn-agenda');if(b&&typeof showTecnico==='function')showTecnico('agenda',b);
+  if(window._railDia&&typeof _agMonday==='function'&&typeof _agWeekOff!=='undefined'){
+    var alvo=new Date(window._railDia+'T12:00'),m0=_agMonday(0);_agWeekOff=Math.floor((alvo-m0)/(7*864e5));if(typeof renderAgenda==='function')renderAgenda();
+  }
+}
+(function(){if(typeof applySession!=='function')return;var _as=applySession;applySession=function(){var r=_as.apply(this,arguments);setTimeout(function(){try{_railUpdate();}catch(e){}},250);return r;};})();
+(function(){if(typeof _syncFromServer!=='function')return;var _sf=_syncFromServer;_syncFromServer=async function(){var r=await _sf.apply(this,arguments);try{_railUpdate();}catch(e){}return r;};})();
 function _railEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function _railUpdate(){
   var tab=document.getElementById('tab-dashboard');if(!tab)return;
@@ -16158,7 +16169,26 @@ function _railUpdate(){
   var hoje=new Date(),dow=(hoje.getDay()+6)%7,seg=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-dow);
   var dn=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],mn=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   var week='';
-  for(var i=0;i<7;i++){var d=new Date(seg.getFullYear(),seg.getMonth(),seg.getDate()+i);week+='<div class="rail-day'+(i===dow?' on':'')+'"><span>'+dn[i]+'</span><b>'+d.getDate()+'</b></div>';}
+  var iso=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  var hojeIso=iso(hoje),dSel=window._railDia||hojeIso;
+  var agTodos=[];try{agTodos=(typeof _loadAg==='function'?_loadAg():[]).filter(function(e){return e&&e.d1;});}catch(e){}
+  var agDia=function(di){return agTodos.filter(function(e){var fim=e.d2||e.d1;return e.d1<=di&&fim>=di;});};
+  var verAgenda=(function(){var n=document.getElementById('nav-tecnicos');return !!n&&n.style.display!=='none';})();
+  for(var i=0;i<7;i++){var d=new Date(seg.getFullYear(),seg.getMonth(),seg.getDate()+i),di=iso(d);
+    var cls='rail-day'+(di===dSel?' on':'')+(di===hojeIso?' hoje':'')+(verAgenda&&agDia(di).length?' tem':'');
+    week+='<button type="button" class="'+cls+'" onclick="_railDiaSel(\''+di+'\')" aria-pressed="'+(di===dSel)+'"><span>'+dn[i]+'</span><b>'+d.getDate()+'</b></button>';}
+  var agenda='';
+  if(verAgenda){
+    var itens=agDia(dSel).sort(function(a,b){return String(a.tec||'').localeCompare(String(b.tec||''));});
+    var dd=new Date(dSel+'T12:00'),dLbl=(dSel===hojeIso?'Hoje':['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][dd.getDay()])+', '+String(dd.getDate()).padStart(2,'0')+'/'+String(dd.getMonth()+1).padStart(2,'0');
+    var cores=(typeof _AG_TIPO_COR!=='undefined')?_AG_TIPO_COR:{};
+    agenda='<div class="rail-h rail-h-ag"><b>Agenda</b><span>'+_railEsc(dLbl)+'</span></div>'+
+      (itens.length?'<div class="rail-ag-lista">'+itens.slice(0,5).map(function(e){
+        return '<div class="rail-ag"><i style="background:'+_railEsc(cores[e.tipo]||'#94A3B8')+'"></i><div class="rail-ag-txt"><b>'+_railEsc(e.cli||'—')+'</b><span>'+_railEsc([e.tipo?String(e.tipo).charAt(0)+String(e.tipo).slice(1).toLowerCase():'',e.tec].filter(Boolean).join(' · '))+'</span></div></div>';
+      }).join('')+(itens.length>5?'<div class="rail-ag-mais">+'+(itens.length-5)+' visita(s)</div>':'')+'</div>'
+      :'<div class="rail-ag-vazio">Nada agendado neste dia</div>')+
+      '<button class="rail-btn" type="button" onclick="_railAbrirAgenda()">Abrir agenda</button>';
+  }
   var lista='';
   if(u.role!=='VENDEDOR'&&u.role!=='REPRESENTANTE'&&typeof getVendedoresFiltered==='function'){
     var top=getVendedoresFiltered(CRM_MES).filter(function(v){return v.abr>0;}).sort(function(a,b){return b.abr-a.abr;}).slice(0,4);
@@ -16171,7 +16201,7 @@ function _railUpdate(){
       }).join('')+'</div><button class="rail-btn" type="button" onclick="var c=document.querySelector(\'#tab-dashboard .rank-item\');if(c)c.closest(\'.card\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">Ver ranking completo</button>';
   }
   rail.innerHTML='<div class="rail-bloco"><div class="rail-prof"><div class="rail-pav">'+_railEsc(ini)+'</div><div class="rail-pname">'+_railEsc(nome)+'</div><div class="rail-prole">'+_railEsc(papel)+'</div><span class="rail-chip"><i></i>Online</span></div></div>'+
-    '<div class="rail-bloco"><div class="rail-h"><b>Minha semana</b><span>'+mn[hoje.getMonth()]+' '+hoje.getFullYear()+'</span></div><div class="rail-week">'+week+'</div></div>'+(lista?'<div class="rail-bloco">'+lista+'</div>':'');
+    '<div class="rail-bloco"><div class="rail-h"><b>Minha semana</b><span>'+mn[hoje.getMonth()]+' '+hoje.getFullYear()+'</span></div><div class="rail-week">'+week+'</div>'+agenda+'</div>'+(lista?'<div class="rail-bloco">'+lista+'</div>':'');
 }
 </script>
 
