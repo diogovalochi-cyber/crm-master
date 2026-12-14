@@ -402,3 +402,22 @@ body.mode-mobile #btn-rep-global{bottom:calc(92px + env(safe-area-inset-bottom,0
 /* Bolinha de estado (substitui emojis coloridos) */
 .mg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;flex-shrink:0}
 
+
+/* Dashboard: ícones no formato do print (pedido do usuário em 14/12/2026) */
+#tab-dashboard .kpi-label::before,#tab-dashboard .card-title::before{display:none}
+#tab-dashboard .kpi-label,#tab-dashboard .card-title{gap:6px}
+#tab-dashboard .rank-av{width:32px;height:32px;font-size:11px;font-weight:700;background:var(--superficie)!important;border:1px solid var(--linha-forte)}
+.rail-av{width:34px;height:34px;font-size:11px;font-weight:700;color:#1b1f2a}
+.rail-item:nth-child(4n+1) .rail-av{background:#f7dc8a}
+.rail-item:nth-child(4n+2) .rail-av{background:#c9dcf3}
+.rail-item:nth-child(4n+3) .rail-av{background:#ddd0f3}
+.rail-item:nth-child(4n+4) .rail-av{background:#cfeedd}
+[data-theme='dark'] .rail-item:nth-child(4n+1) .rail-av{background:#e9c766}
+[data-theme='dark'] .rail-item:nth-child(4n+2) .rail-av{background:#a9c6ec}
+[data-theme='dark'] .rail-item:nth-child(4n+3) .rail-av{background:#c6b4ec}
+[data-theme='dark'] .rail-item:nth-child(4n+4) .rail-av{background:#a9dcc0}
+#btn-rep-global{background:#ef3b2d!important;color:#7a0f0a!important;box-shadow:0 8px 22px rgba(239,59,45,.35)!important}
+#btn-rep-global:hover{background:#e02d20!important}
+.rail-item:nth-child(n) .rail-av{color:#1b1f2a}
+#dash-rail .rail-st,#dash-rail .rail-st.up,#dash-rail .rail-st.dn{background:none;padding:0;gap:6px}
+#dash-rail .rail-st i{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
