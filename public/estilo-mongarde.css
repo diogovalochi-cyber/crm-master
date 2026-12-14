@@ -421,3 +421,18 @@ body.mode-mobile #btn-rep-global{bottom:calc(92px + env(safe-area-inset-bottom,0
 .rail-item:nth-child(n) .rail-av{color:#1b1f2a}
 #dash-rail .rail-st,#dash-rail .rail-st.up,#dash-rail .rail-st.dn{background:none;padding:0;gap:6px}
 #dash-rail .rail-st i{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* Dashboard: cartões de total como no print (mês atual escuro, mês anterior azul claro) */
+#tab-dashboard .kpi-card.kpi-gold{background:#111318!important;border-color:#111318!important;color:#fff}
+#tab-dashboard .kpi-card.kpi-gold .kpi-label,#tab-dashboard .kpi-card.kpi-gold .kpi-value{color:#fff!important}
+#tab-dashboard .kpi-card.kpi-gold .kpi-sub,#tab-dashboard .kpi-card.kpi-gold .kpi-change{color:rgba(255,255,255,.82)!important}
+#tab-dashboard .kpi-card.kpi-gold .badge-dn,#tab-dashboard .kpi-card.kpi-gold .badge-up{background:#fff!important;border-radius:999px;padding:1px 8px;font-weight:700}
+#tab-dashboard .kpi-card.kpi-gold .badge-dn{color:#dc2626!important}
+#tab-dashboard .kpi-card.kpi-gold .badge-up{color:#059669!important}
+#kpi-prev-card{background:#c9dcf3!important;border-color:#b5cdee!important}
+#kpi-prev-card .kpi-label,#kpi-prev-card .kpi-value{color:#111318!important}
+#kpi-prev-card .kpi-sub{color:#3c4a5e!important}
+[data-theme='dark'] #tab-dashboard .kpi-card.kpi-gold{background:#050b17!important;border-color:#24365a!important}
+[data-theme='dark'] #kpi-prev-card{background:#1f3a63!important;border-color:#2c4b7a!important}
+[data-theme='dark'] #kpi-prev-card .kpi-label,[data-theme='dark'] #kpi-prev-card .kpi-value{color:#eef3fb!important}
+[data-theme='dark'] #kpi-prev-card .kpi-sub{color:#b8c8e2!important}
