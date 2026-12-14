@@ -534,3 +534,8 @@ body.mode-desktop #sidebar .nav-item{padding:9px 15px;font-size:14px}
 .rail-ag-txt span{display:block;font-size:12px;color:var(--tinta-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rail-ag-mais{font-size:12px;color:var(--tinta-3);padding:2px 4px}
 .rail-ag-vazio{font-size:13px;color:var(--tinta-3);padding:12px;border-radius:14px;border:1px dashed var(--linha-forte);text-align:center}
+
+/* Agenda Técnica: técnico em lista, como o vendedor */
+#ag-tec-tabs.ag-tec-com-lista{align-items:center;gap:10px}
+#ag-tec-sel{min-width:220px;max-width:100%}
+

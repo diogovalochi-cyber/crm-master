@@ -12724,8 +12724,10 @@ function renderAgenda(){
   // Tabs por técnico
   const tabsEl=document.getElementById('ag-tec-tabs');
   if(tabsEl){
-    tabsEl.innerHTML=_AG_TECS.map(t=>`<button onclick="agSetTec('${t.n}')" id="ag-tab-${t.n}"
-      style="background:${t.n===_agTecAtivo?'var(--acao)':'var(--rebaixo)'};color:${t.n===_agTecAtivo?'var(--acao-texto)':'var(--tinta-2)'};border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:${t.n===_agTecAtivo?'700':'500'};cursor:pointer;transition:all .15s">${t.n}${t.z?`<span style="font-size:11px;opacity:.6;margin-left:5px">${t.z}</span>`:''}</button>`).join('');
+    const _esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    tabsEl.innerHTML=`<span class="vd-sel-lbl">TÉCNICO</span><select class="comp-mes-sel" id="ag-tec-sel" onchange="agSetTec(this.value)" aria-label="Técnico">`+
+      _AG_TECS.map(t=>`<option value="${_esc(t.n)}"${t.n===_agTecAtivo?' selected':''}>${_esc(t.n)}${t.z?' · '+_esc(t.z):''}</option>`).join('')+`</select>`;
+    tabsEl.classList.add('ag-tec-com-lista');
   }
   // Semana label
   const mon=_agMonday(_agWeekOff);
