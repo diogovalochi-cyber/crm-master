@@ -15747,6 +15747,40 @@ function _retInterpAtivo(v){
   return null;
 }
 
+let _retCrmCache = null;
+function _retVendasCRM(){
+  if(_retCrmCache) return _retCrmCache;
+  const _src = {VENDEDORES: (typeof VENDEDORES !== 'undefined' ? VENDEDORES : null), VENDEDORES_MAIO: (typeof VENDEDORES_MAIO !== 'undefined' ? VENDEDORES_MAIO : null), VENDEDORES_JUNHO: (typeof VENDEDORES_JUNHO !== 'undefined' ? VENDEDORES_JUNHO : null), VENDEDORES_JULHO: (typeof VENDEDORES_JULHO !== 'undefined' ? VENDEDORES_JULHO : null), VENDEDORES_AGOSTO: (typeof VENDEDORES_AGOSTO !== 'undefined' ? VENDEDORES_AGOSTO : null), VENDEDORES_SETEMBRO: (typeof VENDEDORES_SETEMBRO !== 'undefined' ? VENDEDORES_SETEMBRO : null), VENDEDORES_OUTUBRO: (typeof VENDEDORES_OUTUBRO !== 'undefined' ? VENDEDORES_OUTUBRO : null), VENDEDORES_NOVEMBRO: (typeof VENDEDORES_NOVEMBRO !== 'undefined' ? VENDEDORES_NOVEMBRO : null), VENDEDORES_DEZEMBRO: (typeof VENDEDORES_DEZEMBRO !== 'undefined' ? VENDEDORES_DEZEMBRO : null), CARTEIRA_MARCO: (typeof CARTEIRA_MARCO !== 'undefined' ? CARTEIRA_MARCO : null), CARTEIRA_REPR_MARCO: (typeof CARTEIRA_REPR_MARCO !== 'undefined' ? CARTEIRA_REPR_MARCO : null), CARTEIRA_ABRIL: (typeof CARTEIRA_ABRIL !== 'undefined' ? CARTEIRA_ABRIL : null), CARTEIRA_REPR_ABRIL: (typeof CARTEIRA_REPR_ABRIL !== 'undefined' ? CARTEIRA_REPR_ABRIL : null), CARTEIRA_MAIO: (typeof CARTEIRA_MAIO !== 'undefined' ? CARTEIRA_MAIO : null), CARTEIRA_REPR_MAIO: (typeof CARTEIRA_REPR_MAIO !== 'undefined' ? CARTEIRA_REPR_MAIO : null), CARTEIRA_JUNHO: (typeof CARTEIRA_JUNHO !== 'undefined' ? CARTEIRA_JUNHO : null), CARTEIRA_REPR_JUNHO: (typeof CARTEIRA_REPR_JUNHO !== 'undefined' ? CARTEIRA_REPR_JUNHO : null), CARTEIRA_JULHO: (typeof CARTEIRA_JULHO !== 'undefined' ? CARTEIRA_JULHO : null), CARTEIRA_REPR_JULHO: (typeof CARTEIRA_REPR_JULHO !== 'undefined' ? CARTEIRA_REPR_JULHO : null), CARTEIRA_AGOSTO: (typeof CARTEIRA_AGOSTO !== 'undefined' ? CARTEIRA_AGOSTO : null), CARTEIRA_REPR_AGOSTO: (typeof CARTEIRA_REPR_AGOSTO !== 'undefined' ? CARTEIRA_REPR_AGOSTO : null), CARTEIRA_SETEMBRO: (typeof CARTEIRA_SETEMBRO !== 'undefined' ? CARTEIRA_SETEMBRO : null), CARTEIRA_REPR_SETEMBRO: (typeof CARTEIRA_REPR_SETEMBRO !== 'undefined' ? CARTEIRA_REPR_SETEMBRO : null), CARTEIRA_OUTUBRO: (typeof CARTEIRA_OUTUBRO !== 'undefined' ? CARTEIRA_OUTUBRO : null), CARTEIRA_REPR_OUTUBRO: (typeof CARTEIRA_REPR_OUTUBRO !== 'undefined' ? CARTEIRA_REPR_OUTUBRO : null), CARTEIRA_NOVEMBRO: (typeof CARTEIRA_NOVEMBRO !== 'undefined' ? CARTEIRA_NOVEMBRO : null), CARTEIRA_REPR_NOVEMBRO: (typeof CARTEIRA_REPR_NOVEMBRO !== 'undefined' ? CARTEIRA_REPR_NOVEMBRO : null), CARTEIRA_DEZEMBRO: (typeof CARTEIRA_DEZEMBRO !== 'undefined' ? CARTEIRA_DEZEMBRO : null), CARTEIRA_REPR_DEZEMBRO: (typeof CARTEIRA_REPR_DEZEMBRO !== 'undefined' ? CARTEIRA_REPR_DEZEMBRO : null)};
+  const g = n => _src[n] || null;
+  const meses = [['03','MARCO'],['04','ABRIL'],['05','MAIO'],['06','JUNHO'],['07','JULHO'],['08','AGOSTO'],['09','SETEMBRO'],['10','OUTUBRO'],['11','NOVEMBRO'],['12','DEZEMBRO']];
+  const nomeVend = {};
+  ['VENDEDORES','VENDEDORES_MAIO','VENDEDORES_JUNHO','VENDEDORES_JULHO','VENDEDORES_AGOSTO','VENDEDORES_SETEMBRO','VENDEDORES_OUTUBRO','VENDEDORES_NOVEMBRO','VENDEDORES_DEZEMBRO']
+    .forEach(n => (g(n) || []).forEach(v => { if(v.cod && v.name) nomeVend[v.cod] = v.name; }));
+  nomeVend[''] = nomeVend[''] || 'Rauer'; nomeVend['29'] = 'Ricardo'; nomeVend['106'] = 'Cristiane';
+  const porCliente = {};
+  const add = (cart, comp) => {
+    if(!cart) return;
+    for(const [vc, lista] of Object.entries(cart)){
+      for(const it of (lista || [])){
+        const cod = _retNormCod(it.cod); if(!cod) continue;
+        const val = Number(it.valor !== undefined ? it.valor : (it.v || 0)) || 0;
+        const o = porCliente[cod] || (porCliente[cod] = { vendas: {}, nome: '', vendedor: '', _comp: '', _max: -1 });
+        o.vendas[comp] = (o.vendas[comp] || 0) + val;
+        if(it.nome) o.nome = it.nome;
+        if(comp > o._comp || (comp === o._comp && val > o._max)){ o._comp = comp; o._max = val; o.vendedor = nomeVend[vc] || vc; }
+      }
+    }
+  };
+  const ano = '2026';
+  for(const [mm, nome] of meses){
+    const comp = `${ano}-${mm}`;
+    add(g('CARTEIRA_' + nome), comp);
+    add(g('CARTEIRA_REPR_' + nome), comp);
+  }
+  _retCrmCache = { porCliente };
+  return _retCrmCache;
+}
+
 function retReprocessar(){
   const meta = Number(_retStore.meta_minima || 1500);
   const metaInp = document.getElementById('ret-meta-input');
@@ -15755,22 +15789,33 @@ function retReprocessar(){
   const clientesObj = _retStore.clientes || {};
   const arr = Object.values(clientesObj);
 
+  // Vendas mensais: mesma fonte das outras abas (carteiras do CRM). Lançamentos manuais/planilha só completam meses que o CRM não tem.
+  const crm = _retVendasCRM();
+  const _b = nowBR();
+  const compAtual = `${_b.year}-${String(_b.month + 1).padStart(2, '0')}`;
+  const vendasDe = c => Object.assign({}, c.vendas || {}, (crm.porCliente[_retNormCod(c.codigo)] || {}).vendas || {});
+
+  // Referência = último mês FECHADO (o mês corrente ainda está parcial)
   let ultimaCompGeral = null;
   for(const c of arr){
-    for(const comp of Object.keys(c.vendas || {})){
-      if(!ultimaCompGeral || comp > ultimaCompGeral) ultimaCompGeral = comp;
+    for(const comp of Object.keys(vendasDe(c))){
+      if(comp < compAtual && (!ultimaCompGeral || comp > ultimaCompGeral)) ultimaCompGeral = comp;
     }
   }
 
-  _retListaConsolidada = arr.map(c => {
+  _retListaConsolidada = arr.map(c0 => {
+    let c = c0;
     const eqs = Array.isArray(c.equipamentos) ? c.equipamentos : [];
     const totalEquip = eqs.reduce((s, e) => s + (Number(e.quantidade) || 0), 0);
     const temEquip = totalEquip > 0;
     const equipsTexto = eqs.length ? eqs.map(e => `${e.quantidade}x ${e.descricao}`).join('  |  ') : 'Nenhum equipamento';
 
-    const vendasMap = c.vendas || {};
+    const vendasMap = vendasDe(c);
+    const infoCrm = crm.porCliente[_retNormCod(c.codigo)] || {};
+    if(!c.vendedor && infoCrm.vendedor) c = { ...c, vendedor: infoCrm.vendedor };
+    if((!c.nome_fantasia || c.nome_fantasia === '(Aguardando extração)') && infoCrm.nome) c = { ...c, nome_fantasia: infoCrm.nome };
     const compsOrdenadas = Object.keys(vendasMap).sort((a, b) => b.localeCompare(a));
-    const ult3 = compsOrdenadas.slice(0, 3);
+    const ult3 = compsOrdenadas.filter(k => k < compAtual).slice(0, 3);
     const media3m = ult3.length ? ult3.reduce((s, k) => s + Number(vendasMap[k] || 0), 0) / ult3.length : 0;
 
     let valorRef = null;
