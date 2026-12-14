@@ -9,6 +9,7 @@
   --tinta-1:#111318; --tinta-2:#525866; --tinta-3:#868c98;
   --linha:#e6e8ee; --linha-forte:#d5d9e2;
   --acao:#111318; --acao-hover:#262a34; --acao-suave:#edf0f5; --acao-texto:#ffffff;
+  --lilas:#6d28d9;
   --ok:#059669; --ok-suave:#e6f9f0; --alerta:#c2410c; --alerta-suave:#fff1e8;
   --erro:#dc2626; --erro-suave:#fef2f2; --info:#2563eb; --info-suave:#ebf3ff;
   --fonte:'Plus Jakarta Sans Variable','Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -42,6 +43,7 @@
   --tinta-1:#eef3fb; --tinta-2:#a5b4cc; --tinta-3:#7285a6;
   --linha:#20335a; --linha-forte:#2c446f;
   --acao:#eef3fb; --acao-hover:#ffffff; --acao-suave:#1d3053; --acao-texto:#0a1324;
+  --lilas:#c4b5fd;
   --ok:#4ade80; --ok-suave:#12302a; --alerta:#fb923c; --alerta-suave:#32241c;
   --erro:#f87171; --erro-suave:#341c2a; --info:#7aa2ff; --info-suave:#17294d;
   --borda-card:rgba(148,180,230,.08);
