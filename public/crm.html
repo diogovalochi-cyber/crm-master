@@ -1724,16 +1724,16 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
-      <input id="ret-busca" type="text" placeholder="🔍 Buscar por código, nome fantasia, equipamento ou status..." oninput="retRenderTabela()"
+      <input id="ret-busca" type="text" placeholder="🔍 Buscar por código, nome fantasia, equipamento ou status..." oninput="retBuscaDebounce()"
         style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 12px;font-size:13px;outline:none">
-      <select id="ret-filtro-cad" onchange="retRenderTabela()"
+      <select id="ret-filtro-cad" onchange="retFiltroMudou()"
         style="background:#0f1923;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 10px;font-size:13px;outline:none">
         <option value="Todos">Todos Cadastros</option>
         <option value="Ativo">✅ Somente Ativos</option>
         <option value="Inativo">⛔ Somente Inativos</option>
         <option value="Não informado">❓ Cadastro Não Informado</option>
       </select>
-      <select id="ret-filtro-vend" onchange="retRenderTabela()"
+      <select id="ret-filtro-vend" onchange="retFiltroMudou()"
         style="background:#0f1923;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:8px 10px;font-size:13px;outline:none">
         <option value="Todos">Todos Vendedores</option>
       </select>
@@ -15335,6 +15335,11 @@ let _retStore = { meta_minima: 1500, atualizado_em: '', clientes: {} };
 let _retFiltroCat = 'Todos';
 let _retListaConsolidada = [];
 let _retCodAberto = null;
+let _retRawCache = null;      // último JSON conhecido (evita reprocessar se o servidor não mudou)
+let _retUltimoFetch = 0;      // ms do último download do servidor
+let _retPagina = 1;           // paginação da tabela
+const _RET_POR_PAGINA = 150;
+let _retBuscaTimer = null;
 
 const _RET_MESES_PT = {
   jan:1, janeiro:1, fev:2, fevereiro:2, mar:3, marco:3, 'março':3,
@@ -15346,46 +15351,71 @@ const _RET_MESES_PT = {
 function _retLoadLocal(){
   try{
     const raw = localStorage.getItem('crm_monitor_retirada');
-    if(raw){
+    if(raw && raw !== _retRawCache){
       const p = JSON.parse(raw);
-      if(p && typeof p === 'object' && p.clientes) _retStore = p;
+      if(p && typeof p === 'object' && p.clientes){ _retStore = p; _retRawCache = raw; }
     }
   }catch(e){}
 }
 
 function _retSaveAll(){
   _retStore.atualizado_em = new Date().toLocaleString('pt-BR');
-  try{ localStorage.setItem('crm_monitor_retirada', JSON.stringify(_retStore)); }catch(e){}
+  _retRawCache = JSON.stringify(_retStore);
+  try{ localStorage.setItem('crm_monitor_retirada', _retRawCache); }catch(e){}
   _dbSave('monitor_retirada', _retStore);
 }
 
 async function _loadMonitorRetiradaFromServer(forceRender){
-  _retLoadLocal();
+  const abaAtiva = document.getElementById('tab-retirada')?.classList.contains('active');
+  // Base tem ~1 MB: só baixa com a aba aberta (ou no botão de sincronizar), não a cada sync geral do app
+  if(!forceRender && !abaAtiva) return;
+  _retUltimoFetch = Date.now();
+  let mudou = false;
   try{
     const r = await fetch(`${_SB_URL}/rest/v1/crm_data?key=eq.monitor_retirada&select=value`, { headers: _SB_H, cache: 'no-store' });
     const rows = await r.json();
-    if(Array.isArray(rows) && rows.length > 0 && rows[0].value){
+    if(Array.isArray(rows) && rows.length > 0 && rows[0].value && rows[0].value !== _retRawCache){
       const srv = JSON.parse(rows[0].value);
       if(srv && typeof srv === 'object' && srv.clientes){
         _retStore = srv;
         if(!_retStore.meta_minima) _retStore.meta_minima = 1500;
-        try{ localStorage.setItem('crm_monitor_retirada', JSON.stringify(_retStore)); }catch(e){}
+        _retRawCache = rows[0].value;
+        try{ localStorage.setItem('crm_monitor_retirada', _retRawCache); }catch(e){}
+        mudou = true;
       }
     }
   }catch(e){ console.warn('[Retirada sync]', e); }
-  if(forceRender || document.getElementById('tab-retirada')?.classList.contains('active')){
+  if(mudou && (forceRender || document.getElementById('tab-retirada')?.classList.contains('active'))){
     retReprocessar();
   }
 }
 
 function initRetiradaTab(){
+  const tinhaCache = _retRawCache !== null;
   _retLoadLocal();
-  retReprocessar();
-  _loadMonitorRetiradaFromServer(true);
+  if(!tinhaCache || !_retListaConsolidada.length) retReprocessar();
+  // Rebusca no servidor no máximo a cada 60s ao trocar de aba (botão de sincronizar força)
+  if(Date.now() - _retUltimoFetch > 60000) _loadMonitorRetiradaFromServer(true);
 }
 
+function retBuscaDebounce(){
+  clearTimeout(_retBuscaTimer);
+  _retBuscaTimer = setTimeout(() => { _retPagina = 1; retRenderTabela(); }, 250);
+}
+
+function retFiltroMudou(){
+  _retPagina = 1;
+  retRenderTabela();
+}
+
+function retMostrarMais(){
+  _retPagina++;
+  retRenderTabela();
+}
+
+const _retBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 function _retFmtBRL(v){
-  return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  return _retBRL.format(Number(v || 0));
 }
 
 function _retFmtComp(comp){
@@ -15531,6 +15561,7 @@ function retReprocessar(){
       ultima_comp: ultimaCompGeral,
       valor_ref: valorRef ?? 0,
       venda_ref_texto: vendaRefTexto,
+      _busca: `${c.codigo} ${c.nome_fantasia || ''} ${c.vendedor || ''} ${equipsTexto} ${c.status_retirada || 'Aguardando Análise'}`.toLowerCase(),
       comp_atual: compAtual,
       valor_atual: valorAtual,
       venda_atual_texto: vendaAtualTexto,
@@ -15570,6 +15601,7 @@ function retReprocessar(){
 
 function retSetCat(cat, btn){
   _retFiltroCat = cat;
+  _retPagina = 1;
   document.querySelectorAll('.ret-pill').forEach(b => {
     b.style.background = 'rgba(255,255,255,.08)';
     b.style.color = 'rgba(255,255,255,.75)';
@@ -15588,11 +15620,13 @@ function retAplicarMeta(){
 
 function retRenderTabela(){
   const setTxt = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
-  setTxt('ret-kpi-equip', _retListaConsolidada.filter(c => c.tem_equip).length);
-  setTxt('ret-kpi-inat', _retListaConsolidada.filter(c => c.categoria === 'inativo_equip').length);
-  setTxt('ret-kpi-zero', _retListaConsolidada.filter(c => c.categoria === 'critico').length);
-  setTxt('ret-kpi-baixo', _retListaConsolidada.filter(c => c.categoria === 'baixo').length);
-  setTxt('ret-kpi-reg', _retListaConsolidada.filter(c => c.categoria === 'regular').length);
+  const k = { equip: 0, inativo_equip: 0, critico: 0, baixo: 0, regular: 0 };
+  for(const c of _retListaConsolidada){ if(c.tem_equip) k.equip++; if(k[c.categoria] !== undefined) k[c.categoria]++; }
+  setTxt('ret-kpi-equip', k.equip);
+  setTxt('ret-kpi-inat', k.inativo_equip);
+  setTxt('ret-kpi-zero', k.critico);
+  setTxt('ret-kpi-baixo', k.baixo);
+  setTxt('ret-kpi-reg', k.regular);
 
   const termo = (document.getElementById('ret-busca')?.value || '').trim().toLowerCase();
   const filtroCad = document.getElementById('ret-filtro-cad')?.value || 'Todos';
@@ -15603,10 +15637,7 @@ function retRenderTabela(){
     if(['inativo_equip','critico','baixo','regular'].includes(_retFiltroCat) && c.categoria !== _retFiltroCat) return false;
     if(filtroCad !== 'Todos' && c.status_cadastro !== filtroCad) return false;
     if(filtroVend !== 'Todos' && (c.vendedor || '').trim() !== filtroVend) return false;
-    if(termo){
-      const alvo = `${c.codigo} ${c.nome_fantasia} ${c.vendedor} ${c.equipamentos_texto} ${c.status_retirada}`.toLowerCase();
-      if(!alvo.includes(termo)) return false;
-    }
+    if(termo && !c._busca.includes(termo)) return false;
     return true;
   });
 
@@ -15621,7 +15652,8 @@ function retRenderTabela(){
 
   const tbody = document.getElementById('ret-tbody');
   if(!tbody) return;
-  tbody.innerHTML = filtrados.map(c => {
+  const visiveis = filtrados.slice(0, _retPagina * _RET_POR_PAGINA);
+  tbody.innerHTML = visiveis.map(c => {
     const badgeCad = c.status_cadastro === 'Ativo'
       ? '<span style="background:rgba(16,185,129,.18);color:#6ee7b7;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">Ativo</span>'
       : c.status_cadastro === 'Inativo'
@@ -15641,7 +15673,12 @@ function retRenderTabela(){
     </tr>`;
   }).join('');
 
-  setTxt('ret-rodape', `Exibindo ${filtrados.length} de ${_retListaConsolidada.length} cliente(s)`);
+  const rod = document.getElementById('ret-rodape');
+  if(rod){
+    const resto = filtrados.length - visiveis.length;
+    rod.innerHTML = `Exibindo ${visiveis.length} de ${filtrados.length} filtrado(s) · ${_retListaConsolidada.length} na base` +
+      (resto > 0 ? ` <button onclick="retMostrarMais()" style="margin-left:8px;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer">Mostrar mais ${Math.min(resto, _RET_POR_PAGINA)}</button>` : '');
+  }
 }
 
 function retAbrirModal(cod){
