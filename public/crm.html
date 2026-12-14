@@ -1709,7 +1709,7 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:8px">
         <span style="font-size:12px;font-weight:700;color:#fff">Meta mínima mensal (R$):</span>
-        <input id="ret-meta-input" type="text" value="1500,00" onkeydown="if(event.key==='Enter')retAplicarMeta()"
+        <input id="ret-meta-input" type="text" value="1500,00" onkeydown="if(event.key==='Enter')retAplicarMeta()" oninput="retMetaDigitando()" onchange="retAplicarMeta(true)"
           style="width:105px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:8px;color:#fff;padding:6px 10px;font-size:13px;font-weight:700;outline:none">
         <button onclick="retAplicarMeta()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer">Aplicar</button>
       </div>
@@ -15485,7 +15485,7 @@ function _retInterpAtivo(v){
 function retReprocessar(){
   const meta = Number(_retStore.meta_minima || 1500);
   const metaInp = document.getElementById('ret-meta-input');
-  if(metaInp) metaInp.value = meta.toFixed(2).replace('.', ',');
+  if(metaInp && document.activeElement !== metaInp) metaInp.value = meta.toFixed(2).replace('.', ',');
 
   const clientesObj = _retStore.clientes || {};
   // Lista de equipamentos do sistema: define equipamentos e status de cadastro; nome/vendedor só preenchem vazios
@@ -15633,9 +15633,16 @@ function retSetCat(cat, btn){
   retRenderTabela();
 }
 
-function retAplicarMeta(){
+let _retMetaTimer = null;
+function retMetaDigitando(){
+  clearTimeout(_retMetaTimer);
+  _retMetaTimer = setTimeout(() => retAplicarMeta(true), 600);
+}
+function retAplicarMeta(silencioso){
+  clearTimeout(_retMetaTimer);
   const val = _retNormVal(document.getElementById('ret-meta-input')?.value);
-  if(val === null || val < 0){ alert('Informe um valor válido para a meta mínima (ex: 1500,00).'); return; }
+  if(val === null || val < 0){ if(!silencioso) alert('Informe um valor válido para a meta mínima (ex: 1500,00).'); return; }
+  if(silencioso && Number(_retStore.meta_minima) === val) return;
   _retStore.meta_minima = val;
   _retSaveAll();
   retReprocessar();
