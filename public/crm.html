@@ -15497,8 +15497,9 @@ function retReprocessar(){
     ...c,
     nome_fantasia: (c.nome_fantasia && c.nome_fantasia !== '(Aguardando extração)') ? c.nome_fantasia : e[0],
     vendedor: c.vendedor || e[1],
-    status_cadastro: _cadSys[e[2]] || c.status_cadastro,
-    equipamentos: e[3].map(([q, d]) => ({ quantidade: q, descricao: d }))
+    status_cadastro: c.cad_manual ? c.status_cadastro : (_cadSys[e[2]] || c.status_cadastro),
+    equipamentos: c.equip_manual ? (c.equipamentos || []) : e[3].map(([q, d]) => ({ quantidade: q, descricao: d })),
+    tem_sys: true
   });
   for(const c of Object.values(clientesObj)){
     const cod = _retNormCod(c.codigo);
@@ -15578,6 +15579,9 @@ function retReprocessar(){
       observacao: c.observacao || '',
       tem_equip: temEquip,
       equipamentos_lista: eqs,
+      equip_manual: !!c.equip_manual,
+      equip_editado_em: c.equip_editado_em || '',
+      tem_sys: !!c.tem_sys,
       equipamentos_texto: equipsTexto,
       vendas_map: vendasMap,
       comps_ordenadas: compsOrdenadas,
@@ -15722,9 +15726,7 @@ function retAbrirModal(cod){
   document.getElementById('ret-m-status').value = c.status_retirada;
   document.getElementById('ret-m-obs').value = c.observacao || '';
 
-  document.getElementById('ret-m-equip').innerHTML = c.equipamentos_lista.length
-    ? c.equipamentos_lista.map(e => `<div>• <strong>${e.quantidade}x</strong> ${e.descricao}</div>`).join('')
-    : '<span style="color:rgba(255,255,255,.4)">Nenhum equipamento cadastrado.</span>';
+  retRenderEquipEditor(c);
 
   const vBox = document.getElementById('ret-m-vendas');
   if(!c.comps_ordenadas.length){
@@ -15743,28 +15745,118 @@ function retAbrirModal(cod){
   document.getElementById('modal-retirada-ficha').style.display = 'flex';
 }
 
+function _retEsc(v){
+  return String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function _retEquipLinha(q, d){
+  return `<div class="ret-eq-row" style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+    <input class="ret-eq-q" type="number" min="0" step="1" value="${_retEsc(q)}" title="Quantidade"
+      style="width:64px;background:#0b1524;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:6px 8px;font-size:13px">
+    <input class="ret-eq-d" type="text" value="${_retEsc(d)}" placeholder="Descrição do equipamento"
+      style="flex:1;min-width:0;background:#0b1524;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#fff;padding:6px 10px;font-size:13px">
+    <button type="button" onclick="this.parentNode.remove()" title="Remover equipamento"
+      style="background:transparent;border:1px solid rgba(248,113,113,.5);color:#f87171;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:13px">✕</button>
+  </div>`;
+}
+
+function retRenderEquipEditor(c){
+  const box = document.getElementById('ret-m-equip');
+  const linhas = c.equipamentos_lista.map(e => _retEquipLinha(e.quantidade, e.descricao)).join('');
+  const origem = c.equip_manual
+    ? `Editado manualmente${c.equip_editado_em ? ' em ' + _retEsc(c.equip_editado_em) : ''}` +
+      (c.tem_sys ? ` · <a href="#" onclick="retRestaurarEquipSistema();return false" style="color:#60a5fa">voltar à lista do sistema</a>` : '')
+    : (c.tem_sys ? `Lista do sistema (${_retEsc(EQUIP_CLIENTES.atualizado)})` : 'Sem lista do sistema');
+  box.innerHTML = `<div id="ret-m-equip-linhas">${linhas}</div>
+    ${c.equipamentos_lista.length ? '' : '<div id="ret-m-equip-vazio" style="color:rgba(255,255,255,.4);margin-bottom:6px">Nenhum equipamento cadastrado.</div>'}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px">
+      <button type="button" onclick="retAddEquipLinha()" style="background:transparent;border:1px dashed rgba(96,165,250,.6);color:#60a5fa;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer">+ Adicionar equipamento</button>
+      <span style="font-size:11px;color:rgba(255,255,255,.45)">${origem} · altere e clique em Salvar Alterações</span>
+    </div>`;
+}
+
+function retAddEquipLinha(){
+  const cont = document.getElementById('ret-m-equip-linhas');
+  if(!cont) return;
+  document.getElementById('ret-m-equip-vazio')?.remove();
+  cont.insertAdjacentHTML('beforeend', _retEquipLinha(1, ''));
+  cont.lastElementChild?.querySelector('.ret-eq-d')?.focus();
+}
+
+function _retLerEquipEditor(){
+  const out = [];
+  for(const row of document.querySelectorAll('#ret-m-equip-linhas .ret-eq-row')){
+    const d = row.querySelector('.ret-eq-d').value.trim().toUpperCase();
+    const q = parseInt(row.querySelector('.ret-eq-q').value, 10);
+    if(!d) continue;
+    if(!(q > 0)) return { erro: `Quantidade inválida para "${d}".` };
+    out.push({ quantidade: q, descricao: d });
+  }
+  return { lista: out };
+}
+
+// Garante o cliente no store (clientes que vêm só da lista do sistema ainda não estão salvos)
+function _retClienteStore(cod){
+  const k = _retNormCod(cod);
+  if(!_retStore.clientes) _retStore.clientes = {};
+  if(!_retStore.clientes[k]){
+    const c = _retListaConsolidada.find(x => _retNormCod(x.codigo) === k);
+    if(!c) return null;
+    _retStore.clientes[k] = {
+      codigo: k, nome_fantasia: c.nome_fantasia || '', vendedor: c.vendedor || '',
+      status_cadastro: c.status_cadastro || 'Não informado', status_retirada: c.status_retirada || 'Aguardando Análise',
+      observacao: c.observacao || '', equipamentos: [], vendas: {}
+    };
+  }
+  return _retStore.clientes[k];
+}
+
+function retRestaurarEquipSistema(){
+  const cli = _retCodAberto && _retStore.clientes?.[_retNormCod(_retCodAberto)];
+  if(!cli) return;
+  if(!confirm('Descartar a edição manual e voltar à lista de equipamentos do sistema?')) return;
+  delete cli.equip_manual;
+  delete cli.equip_editado_em;
+  _retSaveAll();
+  retReprocessar();
+  retAbrirModal(_retCodAberto);
+}
+
 function retFecharModal(){
   document.getElementById('modal-retirada-ficha').style.display = 'none';
   _retCodAberto = null;
 }
 
 function retSalvarFichaModal(){
-  if(!_retCodAberto || !_retStore.clientes[_retCodAberto]) return;
-  const cli = _retStore.clientes[_retCodAberto];
-  cli.status_cadastro = document.getElementById('ret-m-cad').value;
+  if(!_retCodAberto) return;
+  const atual = _retListaConsolidada.find(x => String(x.codigo) === String(_retCodAberto));
+  const eq = _retLerEquipEditor();
+  if(eq.erro){ alert(eq.erro); return; }
+  const cli = _retClienteStore(_retCodAberto);
+  if(!cli || !atual) return;
+  const cad = document.getElementById('ret-m-cad').value;
+  if(cad !== atual.status_cadastro) cli.cad_manual = true;
+  cli.status_cadastro = cad;
   cli.status_retirada = document.getElementById('ret-m-status').value;
   cli.observacao = document.getElementById('ret-m-obs').value.trim();
+  const _sig = l => JSON.stringify((l || []).map(e => [Number(e.quantidade), String(e.descricao).trim().toUpperCase()]));
+  if(_sig(eq.lista) !== _sig(atual.equipamentos_lista)){
+    cli.equipamentos = eq.lista;
+    cli.equip_manual = true;
+    cli.equip_editado_em = new Date().toLocaleDateString('pt-BR');
+  }
   _retSaveAll();
   retReprocessar();
   retAbrirModal(_retCodAberto);
 }
 
 function retSalvarMesModal(){
-  if(!_retCodAberto || !_retStore.clientes[_retCodAberto]) return;
+  if(!_retCodAberto) return;
   const comp = _retNormComp(document.getElementById('ret-m-novo-mes').value);
   const val = _retNormVal(document.getElementById('ret-m-novo-val').value);
   if(!comp || val === null){ alert('Informe o mês (ex: 11/2026) e o valor fechado.'); return; }
-  const cli = _retStore.clientes[_retCodAberto];
+  const cli = _retClienteStore(_retCodAberto);
+  if(!cli) return;
   if(!cli.vendas) cli.vendas = {};
   cli.vendas[comp] = val;
   document.getElementById('ret-m-novo-mes').value = '';
