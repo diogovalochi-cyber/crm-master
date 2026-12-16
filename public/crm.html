@@ -15384,7 +15384,7 @@ const _RET_MESES_PT = {
   nov:11, novembro:11, dez:12, dezembro:12
 };
 
-const _RET_SIT_COR = { inativo_equip:'erro', critico:'erro', baixo:'alerta', regular:'ok', sem_dados:'tinta-3' };
+const _RET_SIT_COR = { inativo_equip:'erro', critico:'erro', baixo:'alerta', regular:'ok', sem_dados:'tinta-3' , inativo:'tinta-3' };
 function _retSitLimpa(s){ return String(s||'').replace(/^[^A-Za-zÀ-ú0-9]+\s*/, ''); }
 function _retSitHtml(c){ return '<span class="mg-dot" style="background:var(--' + (_RET_SIT_COR[c.categoria]||'tinta-3') + ')"></span>' + _retSitLimpa(c.situacao_texto); }
 
@@ -15597,6 +15597,10 @@ function retReprocessar(){
     } else if(valorRef === null){
       categoria = 'sem_dados';
       situacaoTexto = '⚪ SEM DADOS';
+    } else if(valorRef <= 0 && statusCad !== 'Ativo'){
+      // Zero Compra conta só clientes ativos; inativos / não informados sem compra ficam à parte
+      categoria = 'inativo';
+      situacaoTexto = '⚫ INATIVO';
     } else if(valorRef <= 0){
       categoria = 'critico';
       situacaoTexto = '🔴 ZERO COMPRA';
@@ -15717,7 +15721,8 @@ function retRenderTabela(){
     baixo: 'background:rgba(245,158,11,.12)',
     regular: '',
     sem_equip: 'opacity:.65',
-    sem_dados: ''
+    sem_dados: '',
+    inativo: 'opacity:.65'
   };
 
   const tbody = document.getElementById('ret-tbody');
