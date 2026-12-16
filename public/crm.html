@@ -15562,6 +15562,10 @@ function retReprocessar(){
     } else if(valorRef === null){
       categoria = 'sem_dados';
       situacaoTexto = '⚪ SEM DADOS';
+    } else if(valorRef <= 0 && statusCad !== 'Ativo'){
+      // Zero Compra conta só clientes ativos; inativos / não informados sem compra ficam à parte
+      categoria = 'inativo';
+      situacaoTexto = '⚫ INATIVO';
     } else if(valorRef <= 0){
       categoria = 'critico';
       situacaoTexto = '🔴 ZERO COMPRA';
@@ -15682,7 +15686,8 @@ function retRenderTabela(){
     baixo: 'background:rgba(245,158,11,.12)',
     regular: '',
     sem_equip: 'opacity:.65',
-    sem_dados: ''
+    sem_dados: '',
+    inativo: 'opacity:.65'
   };
 
   const tbody = document.getElementById('ret-tbody');
