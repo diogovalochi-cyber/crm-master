@@ -15464,6 +15464,9 @@ function _retFmtComp(comp){
   return `${m}/${a}`;
 }
 
+// Linha de total da planilha ("Grand Total", "Total", "Subtotal"): código não numérico com "total" no código ou no nome
+function _retLinhaTotal(cod, nome){ return !/^\d+$/.test(String(cod || '')) && /total|^grand$/i.test(`${cod || ''} ${nome || ''}`); }
+
 function _retNormCod(v){
   if(v === null || v === undefined) return '';
   let s = String(v).trim();
@@ -15539,6 +15542,7 @@ function retReprocessar(){
   });
   for(const c of Object.values(clientesObj)){
     const cod = _retNormCod(c.codigo);
+    if(_retLinhaTotal(cod, c.nome_fantasia)) continue;
     _vistos.add(cod);
     arr.push(sysEq[cod] ? _mesclar(c, sysEq[cod]) : c);
   }
@@ -15951,6 +15955,7 @@ async function retImportarAtivos(input){
     for(let r = idxCab + 1; r < linhas.length; r++){
       const row = linhas[r]; if(!row) continue;
       const cod = _retNormCod(row[idxCod]); if(!cod) continue;
+      if(_retLinhaTotal(cod, idxNome !== -1 ? row[idxNome] : '')) continue;
       const st = idxAtivo !== -1 ? _retInterpAtivo(row[idxAtivo]) : 'Ativo';
       if(!st) continue;
       codsPlan.add(cod);
@@ -16024,6 +16029,7 @@ async function retImportarVendas(input){
         const comp = _retNormComp(row[idxMes]);
         const val = _retNormVal(row[idxVal]);
         if(!cod || !comp || val === null) continue;
+        if(_retLinhaTotal(cod, idxNome !== -1 ? row[idxNome] : '')) continue;
         const nome = idxNome !== -1 && row[idxNome] ? String(row[idxNome]).trim() : '';
         ensureCli(cod, nome);
         _retStore.clientes[cod].vendas[comp] = val;
@@ -16041,6 +16047,7 @@ async function retImportarVendas(input){
         const row = linhas[r]; if(!row) continue;
         const cod = _retNormCod(row[idxCod]); if(!cod) continue;
         const nome = idxNome !== -1 && row[idxNome] ? String(row[idxNome]).trim() : '';
+        if(_retLinhaTotal(cod, nome)) continue;
         for(const cm of colsMes){
           const val = _retNormVal(row[cm.idx]);
           if(val !== null){
