@@ -2124,11 +2124,13 @@ const MESES_TOTAL_GERAL = { '2026': ['novembro','dezembro'] };
 const EQUIPES = {
   lazaro: ['093','117','120','122','RA','MT','WF'],
   val:    ['115','094','107','119','123','124','125'],
+  felipe: ['96','112','97','110','111'],
 };
 // Vendedores sem código ERP ainda, agrupados por equipe (data-seller)
 const EQUIPES_EXTRA = {
   lazaro: ['RAUER','MATEUS','WILLIAM'],
   val:    [],
+  felipe: [],
 };
 function _getVendedores2025(mes){
   const mesIdxMap={marco:2,abril:3,maio:4,junho:5,julho:6,agosto:7,setembro:8,outubro:9,novembro:10,dezembro:11};
@@ -11820,6 +11822,7 @@ const CREDS=[
   {user:'carlos',   pass:'carlos', role:'GERENTE',    name:'Carlos',    av:'CA', fullAccess:true},
   {user:'lazaro',   pass:'190809',  role:'SUPERVISOR', name:'Jeferson',  av:'JE', fullAccess:true, team:['093','117','120','122','RA','MT','WF']},
   {user:'valdenice', pass:'2712',  role:'SUPERVISOR', name:'Valdenice', av:'VD', fullAccess:true, team:['115','094','107','119','123','124','125']},
+  {user:'felipe bento', pass:'Valochi2708', role:'SUPERVISOR', name:'Felipe Bento', av:'FB', fullAccess:true, team:['96','112','97','110','111']},
   // Vendedores (9 ativos)
   {user:'guilherme',pass:'martins123', role:'VENDEDOR',   name:'Guilherme', av:'GU', vendId:'093', color:'#047857'},
   {user:'relson',   pass:'1029', role:'VENDEDOR',   name:'Relson',    av:'RE', vendId:'094', color:'#1D4ED8'},
@@ -12007,7 +12010,7 @@ function applySession(user){
       const teamKey=Object.keys(EQUIPES).find(k=>EQUIPES[k].includes(user.team[0]))||'total';
       CRM_EQUIPE_FILTER=teamKey;
       const lbl=document.getElementById('rank-total-label');
-      if(lbl) lbl.textContent=teamKey==='lazaro'?'Total Jeferson':teamKey==='val'?'Total Val':'Total Geral';
+      if(lbl) lbl.textContent=teamKey==='lazaro'?'Total Jeferson':teamKey==='val'?'Total Val':teamKey==='felipe'?'Total Felipe':'Total Geral';
       // filtra reg-seller-tabs e marca primeiro visível como ativo
       const _allV=(typeof VENDEDORES_JUNHO!=='undefined'&&VENDEDORES_JUNHO.length)?VENDEDORES_JUNHO:VENDEDORES;
       const _nm2=n=>n.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
