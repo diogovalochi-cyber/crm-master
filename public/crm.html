@@ -752,6 +752,26 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
 
 </style>
 <link rel="stylesheet" href="estilo-mongarde.css">
+<style id="rel-estilo">
+/* Relatórios (aba tab-relatorios) */
+.rel-filtros{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:16px}
+.rel-campo{display:flex;flex-direction:column;gap:6px;min-width:150px}
+.rel-campo-largo{min-width:240px;flex:1}
+.rel-campo label{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tinta-3)}
+.rel-campo select{height:42px;padding:0 14px;border-radius:var(--raio-controle,12px);border:1px solid var(--linha);background:var(--superficie);color:var(--tinta-1);font:inherit;font-size:14px;outline:none;cursor:pointer}
+.rel-campo select:focus{border-color:var(--linha-forte)}
+.rel-campo select:disabled{opacity:.7;cursor:default}
+.rel-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rel-btn{height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--linha);background:var(--superficie);color:var(--tinta-1);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,box-shadow .2s}
+.rel-btn:hover{background:var(--hover);box-shadow:var(--sombra-card)}
+.rel-btn-pri{background:var(--acao);border-color:var(--acao);color:var(--acao-texto)}
+.rel-btn-pri:hover{background:var(--acao-hover)}
+.rel-aviso{margin-bottom:14px;padding:12px 16px;border-radius:14px;background:var(--alerta-suave);color:var(--alerta);font-size:14px}
+.rel-barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rel-resumo{font-size:14px;color:var(--tinta-2)}
+.rel-resumo b{color:var(--tinta-1)}
+.rel-frame{width:100%;min-height:600px;border:1px solid var(--linha);border-radius:var(--raio-card,22px);background:#f4f6f9;display:block;box-shadow:var(--sombra-card)}
+</style>
 </head>
 <body class="mode-desktop">
 <script>document.body.className='mode-'+(window.innerWidth<768?'mobile':'desktop');</script>
@@ -896,6 +916,10 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
     <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg>
     Análise Comercial
   </div>
+  <div class="nav-item" id="nav-relatorios" onclick="showTab('relatorios',this)" style="display:none">
+    <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+    Relatórios
+  </div>
   <div class="nav-item" id="nav-forms" onclick="showTab('registrar',this)">
     <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>
     Google Forms
@@ -937,6 +961,10 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
     <div class="botnav-item" onclick="showTabMobile('analise',this)">
       <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
       Análise
+    </div>
+    <div class="botnav-item" id="botnav-relatorios" onclick="showTabMobile('relatorios',this)" style="display:none">
+      <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+      Relatórios
     </div>
     <div class="botnav-item" id="botnav-forms" onclick="showTabMobile('registrar',this)">
       <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>
@@ -1662,6 +1690,51 @@ body.mode-mobile #ag-slots .ag-act-row{flex-shrink:0;margin-left:auto}
         <tbody id="hm-tbody"></tbody>
       </table>
     </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- ABA: RELATÓRIOS (vendas e clientes por equipe) -->
+<!-- ══════════════════════════════════════════ -->
+<div class="tab-content" id="tab-relatorios">
+  <div class="section-header" style="flex-wrap:wrap;gap:12px">
+    <div>
+      <div class="section-title">Relatórios</div>
+      <div class="section-sub">Relatório de Vendas e Clientes por Equipe · escolha o período, o supervisor e o vendedor</div>
+    </div>
+  </div>
+  <div class="card rel-filtros">
+    <div class="rel-campo">
+      <label for="rel-de">Período: de</label>
+      <select id="rel-de" onchange="relOnFiltro()"></select>
+    </div>
+    <div class="rel-campo">
+      <label for="rel-ate">até</label>
+      <select id="rel-ate" onchange="relOnFiltro()"></select>
+    </div>
+    <div class="rel-campo">
+      <label for="rel-sup">Supervisor</label>
+      <select id="rel-sup" onchange="relOnSupervisor()"></select>
+    </div>
+    <div class="rel-campo rel-campo-largo">
+      <label for="rel-vend">Vendedor</label>
+      <select id="rel-vend" onchange="relOnFiltro()"></select>
+    </div>
+    <div class="rel-acoes">
+      <button class="rel-btn rel-btn-pri" onclick="relGerar()">Gerar relatório</button>
+    </div>
+  </div>
+  <div id="rel-aviso" class="rel-aviso" style="display:none"></div>
+  <div id="rel-saida" style="display:none">
+    <div class="rel-barra">
+      <div id="rel-resumo" class="rel-resumo"></div>
+      <div class="rel-acoes">
+        <button class="rel-btn" onclick="relImprimir()">Imprimir / Salvar PDF</button>
+        <button class="rel-btn" onclick="relAbrir()">Abrir em nova aba</button>
+        <button class="rel-btn" onclick="relBaixar()">Baixar HTML</button>
+      </div>
+    </div>
+    <iframe id="rel-frame" title="Relatório de Vendas e Clientes por Equipe" class="rel-frame"></iframe>
   </div>
 </div>
 
@@ -9071,6 +9144,7 @@ function showTab(tab, el){
     }
   }
   if(tab==='comparativo') renderComparativo();
+  if(tab==='relatorios') relInit();
   if(tab==='manutencao') showMn('enderecos',document.getElementById('mn-btn-enderecos'));
 }
 
@@ -12044,6 +12118,10 @@ function applySession(user){
   if(!user.fullAccess&&user.role!=='TECNICO') document.body.classList.add('no-copy');
   else document.body.classList.add('admin-mode');
   // Técnicos e Placas: apenas para ANALISTA (admin) e técnicos
+  if(user.fullAccess){
+    const nrl=document.getElementById('nav-relatorios'),brl=document.getElementById('botnav-relatorios');
+    if(nrl)nrl.style.display='';if(brl)brl.style.display='';
+  }
   if(user.fullAccess || user.role==='MANUTENCAO'){
     const nr=document.getElementById('nav-retirada'),br=document.getElementById('botnav-retirada');
     if(nr)nr.style.display='';if(br)br.style.display='';
@@ -16446,6 +16524,1159 @@ function mgTema(tm){
   if(typeof applySession==='function'){var _as=applySession;applySession=function(){var r=_as.apply(this,arguments);setTimeout(function(){usuario();var a=document.querySelector('.tab-content.active');if(a)titulo(a.id.replace('tab-',''));},60);return r;};}
   usuario();
 })();
+</script>
+
+<!-- Modelo do Relatório de Vendas e Clientes por Equipe (aba Relatórios). Texto puro: </script> escrito como <\/script>. -->
+<script type="text/plain" id="rel-modelo">
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__TITULO__</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --primary: #1e3a5f;
+    --primary-light: #2b5284;
+    --accent: #0f766e;
+    --border: #dce3ec;
+    --text: #1f2937;
+    --muted: #64748b;
+    --row-alt: #f8fafc;
+    --subtotal-bg: #eef3f9;
+    --total-bg: #1e3a5f;
+    --badge-valdenice: #dbeafe;
+    --badge-valdenice-txt: #1e40af;
+    --badge-lazaro: #d1fae5;
+    --badge-lazaro-txt: #065f46;
+    --badge-rep: #fef3c7;
+    --badge-rep-txt: #92400e;
+    --badge-felipe: #ede9fe;
+    --badge-felipe-txt: #5b21b6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 48px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #172e4d 0%, #244775 100%);
+    color: #fff;
+    padding: 24px 32px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+  }
+  .header-inner {
+    max-width: 1480px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    margin-top: 4px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .btn-print {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-print:hover { background: rgba(255,255,255,0.24); }
+
+  .container {
+    max-width: 1480px;
+    margin: 24px auto 0;
+    padding: 0 24px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px rgba(30, 58, 95, 0.22);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+  .card-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .card-value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 6px 0 4px;
+  }
+  .card-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .panel-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .panel-subtitle {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1.1fr;
+    gap: 20px;
+  }
+  @media (max-width: 1100px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .control-label {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  select, input[type="text"] {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.86rem;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--primary); }
+
+  .mode-btn {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  th {
+    background: #f1f5f9;
+    color: var(--primary);
+    font-weight: 700;
+    text-align: right;
+    padding: 10px 10px;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  th:first-child, td:first-child {
+    text-align: left;
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: inherit;
+    min-width: 185px;
+    border-right: 1px solid var(--border);
+  }
+  th:first-child { background: #f1f5f9; z-index: 4; }
+
+  td {
+    padding: 8px 10px;
+    text-align: right;
+    border-bottom: 1px solid #edf2f7;
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  tbody tr:nth-child(odd) { background: #ffffff; }
+  tbody tr:hover { background: #e8f0fe; }
+
+  .cell-val { font-weight: 600; color: #1e293b; display: block; }
+  .cell-cli { font-size: 0.74rem; color: #0f766e; font-weight: 600; display: block; margin-top: 1px; }
+  .cell-empty { color: #94a3b8; font-weight: 500; }
+
+  tr.subtotal-row {
+    background: var(--subtotal-bg) !important;
+    font-weight: 700;
+    border-top: 2px solid #cbd5e1;
+    border-bottom: 2px solid #cbd5e1;
+  }
+  tr.subtotal-row td:first-child { background: var(--subtotal-bg) !important; color: var(--primary); }
+
+  tr.grandtotal-row {
+    background: var(--total-bg) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+  }
+  tr.grandtotal-row td { color: #ffffff !important; border-bottom: none; }
+  tr.grandtotal-row td:first-child { background: var(--total-bg) !important; }
+  tr.grandtotal-row .cell-val { color: #ffffff; }
+  tr.grandtotal-row .cell-cli { color: #99f6e4; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .badge-Valdenice { background: var(--badge-valdenice); color: var(--badge-valdenice-txt); }
+  .badge-Lázaro { background: var(--badge-lazaro); color: var(--badge-lazaro-txt); }
+  .badge-Representantes { background: var(--badge-rep); color: var(--badge-rep-txt); }
+  .badge-Felipe { background: var(--badge-felipe); color: var(--badge-felipe-txt); }
+
+  .period-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .bar-track {
+    width: 110px;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+  }
+
+  .svg-tooltip {
+    position: fixed;
+    background: rgba(15, 23, 42, 0.94);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    pointer-events: none;
+    display: none;
+    z-index: 999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    header { background: #1e3a5f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 14px 20px; }
+    .tabs, .controls-bar, .btn-print { display: none !important; }
+    .tab-panel { display: block !important; margin-bottom: 24px; }
+    .panel { box-shadow: none; break-inside: avoid; }
+    table { font-size: 0.7rem; }
+    th, td { padding: 5px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1 id="rel-h1"></h1>
+      <p id="rel-sub"></p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-print" onclick="window.print()">Imprimir / Salvar PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('visao-geral', this)">Visão Geral</button>
+    <button class="tab-btn" onclick="switchTab('tabelas-equipes', this)">Tabelas Completas por Equipe e Vendedor</button>
+    <button class="tab-btn" onclick="switchTab('ranking-vendedores', this)">Ranking de Vendedores</button>
+  </div>
+
+  <div id="visao-geral" class="tab-panel active">
+    <div class="cards-grid" id="summary-cards"></div>
+
+    <div class="overview-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" id="chart-title"></div>
+            <div class="panel-subtitle" id="chart-subtitle"></div>
+          </div>
+        </div>
+        <div id="monthly-chart-container"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Resumo por Equipe</div>
+            <div class="panel-subtitle" id="team-summary-subtitle"></div>
+          </div>
+        </div>
+        <div id="team-summary-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tabelas-equipes" class="tab-panel">
+    <div class="controls-bar">
+      <div class="control-group">
+        <span class="control-label">Equipe:</span>
+        <select id="team-filter" onchange="renderTeamTables()"></select>
+
+        <span class="control-label" style="margin-left:8px;">Buscar vendedor:</span>
+        <input type="text" id="seller-search" placeholder="Digite o nome..." oninput="renderTeamTables()">
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Exibir nas células:</span>
+        <button class="mode-btn active" data-mode="both" onclick="setDisplayMode('both', this)">Valores + Clientes</button>
+        <button class="mode-btn" data-mode="sales" onclick="setDisplayMode('sales', this)">Somente Valores (R$)</button>
+        <button class="mode-btn" data-mode="clients" onclick="setDisplayMode('clients', this)">Somente Clientes</button>
+      </div>
+    </div>
+
+    <div id="team-tables-wrapper"></div>
+  </div>
+
+  <div id="ranking-vendedores" class="tab-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title" id="rank-title"></div>
+          <div class="panel-subtitle" id="rank-subtitle"></div>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Ordenar por:</span>
+          <select id="rank-sort" onchange="renderRanking()">
+            <option value="totalVendas">Total Vendido no Período</option>
+            <option value="ultVendas" id="opt-ult-vendas"></option>
+            <option value="ultClientes" id="opt-ult-clientes"></option>
+            <option value="mediaMensal">Média por Mês</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="ranking-table">
+          <thead>
+            <tr>
+              <th>Posição / Vendedor</th>
+              <th style="text-align:left;">Equipe</th>
+              <th style="text-align:left;">Período</th>
+              <th>Total Vendido</th>
+              <th>Participação</th>
+              <th>Média por Mês</th>
+              <th id="th-ult-vendas"></th>
+              <th id="th-ult-clientes"></th>
+            </tr>
+          </thead>
+          <tbody id="ranking-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="svg-tooltip" id="tooltip"></div>
+
+<script>
+const REPORT_DATA = /*__REPORT_DATA__*/{"meta":{},"months":[],"teams":[]};
+let displayMode = 'both';
+
+const MESES_NOME = {jan:'Janeiro',fev:'Fevereiro',mar:'Março',abr:'Abril',mai:'Maio',jun:'Junho',jul:'Julho',ago:'Agosto',set:'Setembro',out:'Outubro',nov:'Novembro',dez:'Dezembro'};
+const MONTHS = REPORT_DATA.months;
+const FIRST = MONTHS[0];
+const LAST = MONTHS[MONTHS.length - 1];
+const MONTH_IDX = k => MONTHS.findIndex(m => m.key === k);
+const TOTAL_SELLERS = REPORT_DATA.teams.reduce((s, t) => s + t.vendedores.length, 0);
+const NUM_TEAMS = REPORT_DATA.teams.length;
+// Primeiro mês do período em que todas as equipes exibidas estão ativas
+const FULL_START = MONTHS[Math.max(0, ...REPORT_DATA.teams.map(t => MONTH_IDX(t.startMonth)))];
+
+function joinNames(arr) {
+  if (arr.length <= 1) return arr.join('');
+  return arr.slice(0, -1).join(', ') + ' e ' + arr[arr.length - 1];
+}
+function plural(n, um, varios) { return n === 1 ? `${n} ${um}` : `${n} ${varios}`; }
+
+function fmtBRL(val) {
+  if (!val || Math.abs(val) < 0.005) return '—';
+  return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function fmtBRLZero(val) {
+  return (val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function fmtClients(n) {
+  if (!n || n === 0) return '';
+  return n === 1 ? '1 cliente' : `${n} clientes`;
+}
+
+function getTeamMonths(teamObj) {
+  const idx = MONTH_IDX(teamObj.startMonth);
+  return idx >= 0 ? MONTHS.slice(idx) : MONTHS;
+}
+
+function activeTeams(monthKey) {
+  const i = MONTH_IDX(monthKey);
+  return REPORT_DATA.teams.filter(t => MONTH_IDX(t.startMonth) <= i).map(t => t.equipe);
+}
+
+// Faixas contínuas de meses com o mesmo conjunto de equipes ativas
+function coverageText() {
+  const runs = [];
+  MONTHS.forEach(m => {
+    const names = activeTeams(m.key);
+    const key = names.join('|');
+    const last = runs[runs.length - 1];
+    if (last && last.key === key) last.to = m; else runs.push({ key, names, from: m, to: m });
+  });
+  return runs.map(r => {
+    const per = r.from.key === r.to.key ? r.from.label : `${r.from.label} a ${r.to.label}`;
+    const who = r.names.length === NUM_TEAMS && NUM_TEAMS > 1
+      ? (NUM_TEAMS === 2 ? 'as 2 equipes' : `todas as ${NUM_TEAMS} equipes`)
+      : joinNames(r.names);
+    return `${per}: ${who}`;
+  }).join(' &bull; ');
+}
+
+function periodsByTeamText() {
+  const groups = {};
+  REPORT_DATA.teams.forEach(t => { (groups[t.periodLabel] = groups[t.periodLabel] || []).push(t); });
+  return Object.entries(groups).map(([per, ts]) =>
+    `${joinNames(ts.map(t => t.equipe))}: ${ts.map(t => t.shortPeriod)[0]}`).join('; ');
+}
+
+function renderHeaderTexts() {
+  const meta = REPORT_DATA.meta || {};
+  document.title = meta.titulo || document.title;
+  document.getElementById('rel-h1').textContent = meta.titulo || '';
+  const groups = {};
+  REPORT_DATA.teams.forEach(t => { (groups[t.periodLabel] = groups[t.periodLabel] || []).push(t.equipe); });
+  const per = Object.entries(groups).map(([p, eqs]) => `${joinNames(eqs)}: ${p}`);
+  const parts = [plural(NUM_TEAMS, 'Equipe', 'Equipes'), plural(TOTAL_SELLERS, 'Vendedor', 'Vendedores')].concat(per);
+  if (meta.filtro) parts.push(meta.filtro);
+  let html = parts.join(' &bull; ');
+  if (meta.nota) html += `<br>${meta.nota}`;
+  if (meta.geradoEm) html += `<br><span style="font-size:0.8rem;opacity:.85;">Gerado em ${meta.geradoEm}${meta.geradoPor ? ' por ' + meta.geradoPor : ''} &bull; CRM Valochi Sousa</span>`;
+  document.getElementById('rel-sub').innerHTML = html;
+
+  document.getElementById('chart-title').textContent = `Evolução Mensal de Vendas (${FIRST.label} a ${LAST.label})`;
+  document.getElementById('chart-subtitle').innerHTML = coverageText();
+  document.getElementById('team-summary-subtitle').textContent = `Total vendido no período de cada equipe, participação e resultado de ${LAST.label}`;
+
+  const sel = document.getElementById('team-filter');
+  sel.innerHTML = `<option value="ALL">Todas as Equipes (${plural(TOTAL_SELLERS, 'vendedor', 'vendedores')})</option>` +
+    REPORT_DATA.teams.map(t => `<option value="${t.equipe}">Equipe ${t.equipe} — ${t.periodLabel} (${plural(t.vendedores.length, 'vendedor', 'vendedores')})</option>`).join('');
+
+  document.getElementById('rank-title').textContent = TOTAL_SELLERS === 1 ? 'Ranking do Vendedor' : `Ranking Geral dos ${TOTAL_SELLERS} Vendedores`;
+  document.getElementById('rank-subtitle').textContent = `Classificação conforme o período exibido de cada equipe (${periodsByTeamText()})`;
+  document.getElementById('opt-ult-vendas').textContent = `Vendas de ${MESES_NOME[LAST.key]} (${LAST.label})`;
+  document.getElementById('opt-ult-clientes').textContent = `Clientes Atendidos em ${MESES_NOME[LAST.key]} (${LAST.label})`;
+  document.getElementById('th-ult-vendas').textContent = `Vendas ${LAST.label}`;
+  document.getElementById('th-ult-clientes').textContent = `Clientes ${LAST.label}`;
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setDisplayMode(mode, btn) {
+  displayMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTeamTables();
+}
+
+function computeAggregates() {
+  const allMonths = MONTHS;
+  const monthlyTotals = {};
+  allMonths.forEach(m => monthlyTotals[m.key] = { vendas: 0, clientes: 0 });
+
+  let grandTotalVendas = 0;
+  const allSellers = [];
+  const teamSummaries = [];
+
+  REPORT_DATA.teams.forEach(t => {
+    const tMonths = getTeamMonths(t);
+    const tMonthly = {};
+    tMonths.forEach(m => tMonthly[m.key] = { vendas: 0, clientes: 0 });
+    let tTotalVendas = 0;
+
+    t.vendedores.forEach(v => {
+      let sTotalVendas = 0;
+      tMonths.forEach(m => {
+        const cell = v.meses[m.key] || { vendas: 0, clientes: 0 };
+        sTotalVendas += cell.vendas;
+        tMonthly[m.key].vendas += cell.vendas;
+        tMonthly[m.key].clientes += cell.clientes;
+        monthlyTotals[m.key].vendas += cell.vendas;
+        monthlyTotals[m.key].clientes += cell.clientes;
+      });
+      tTotalVendas += sTotalVendas;
+      grandTotalVendas += sTotalVendas;
+
+      const ult = v.meses[LAST.key] || { vendas: 0, clientes: 0 };
+      allSellers.push({
+        nome: v.nome,
+        equipe: t.equipe,
+        periodLabel: t.periodLabel,
+        numMonths: tMonths.length,
+        totalVendas: sTotalVendas,
+        mediaMensal: sTotalVendas / tMonths.length,
+        ultVendas: ult.vendas,
+        ultClientes: ult.clientes,
+        meses: v.meses
+      });
+    });
+
+    teamSummaries.push({
+      equipe: t.equipe,
+      periodLabel: t.periodLabel,
+      numMonths: tMonths.length,
+      qtdVendedores: t.vendedores.length,
+      totalVendas: tTotalVendas,
+      ultVendas: tMonthly[LAST.key].vendas,
+      ultClientes: tMonthly[LAST.key].clientes,
+      monthly: tMonthly
+    });
+  });
+
+  return { allMonths, monthlyTotals, grandTotalVendas, allSellers, teamSummaries };
+}
+
+function renderOverview() {
+  const { allMonths, monthlyTotals, grandTotalVendas, teamSummaries } = computeAggregates();
+  const avgMonthly = grandTotalVendas / allMonths.length;
+  const ultVendas = monthlyTotals[LAST.key].vendas;
+  const ultClientes = monthlyTotals[LAST.key].clientes;
+  const baseVendas = monthlyTotals[FULL_START.key].vendas;
+  let compText;
+  if (FULL_START.key === LAST.key) compText = 'Último mês do período selecionado';
+  else if (baseVendas > 0) {
+    const diff = ((ultVendas - baseVendas) / baseVendas) * 100;
+    compText = `${diff >= 0 ? '+' : ''}${diff.toFixed(1).replace('.', ',')}% em relação a ${FULL_START.label} (${fmtBRLZero(baseVendas)})`;
+  } else compText = `Sem vendas em ${FULL_START.label} para comparação`;
+  const shortRange = FIRST.key === LAST.key ? FIRST.key : `${FIRST.key}–${LAST.key}`;
+
+  document.getElementById('summary-cards').innerHTML = `
+    <div class="card">
+      <div class="card-label">Total Vendido no Período</div>
+      <div class="card-value">${fmtBRLZero(grandTotalVendas)}</div>
+      <div class="card-sub">${NUM_TEAMS === 1 ? 'Total da equipe' : `Soma das ${NUM_TEAMS} equipes`} conforme período exibido</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Média por Mês (${shortRange})</div>
+      <div class="card-value">${fmtBRLZero(avgMonthly)}</div>
+      <div class="card-sub">Média mensal consolidada ${allMonths.length === 1 ? 'do mês' : `dos ${allMonths.length} meses`}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Vendas em ${MESES_NOME[LAST.key]} (${LAST.label})</div>
+      <div class="card-value">${fmtBRLZero(ultVendas)}</div>
+      <div class="card-sub">${compText}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Clientes Atendidos em ${MESES_NOME[LAST.key]}</div>
+      <div class="card-value">${ultClientes} clientes</div>
+      <div class="card-sub">Média de ${(ultClientes / (TOTAL_SELLERS || 1)).toFixed(1).replace('.', ',')} clientes por vendedor</div>
+    </div>
+  `;
+
+  const maxVal = Math.max(...allMonths.map(m => monthlyTotals[m.key].vendas));
+  const svgW = 760, svgH = 315;
+  const padL = 78, padR = 20, padT = 24, padB = 46;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  const barGap = 14;
+  const barW = (plotW - barGap * (allMonths.length - 1)) / allMonths.length;
+
+  let gridLines = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (plotH * i) / 4;
+    const valTick = maxVal * (1 - i / 4);
+    gridLines += `
+      <line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">R$ ${(valTick / 1e6).toFixed(1).replace('.', ',')}M</text>
+    `;
+  }
+
+  let bars = '';
+  allMonths.forEach((m, idx) => {
+    const v = monthlyTotals[m.key].vendas;
+    const c = monthlyTotals[m.key].clientes;
+    const h = maxVal > 0 ? (v / maxVal) * plotH : 0;
+    const x = padL + idx * (barW + barGap);
+    const y = padT + plotH - h;
+    const act = activeTeams(m.key);
+    const isPartial = act.length < NUM_TEAMS;
+    const fill = m.key === LAST.key ? '#0f766e' : (isPartial ? '#64748b' : '#1e3a5f');
+    const note = isPartial ? ` (${joinNames(act)})` : (NUM_TEAMS === 1 ? '' : ` (${NUM_TEAMS} equipes)`);
+    bars += `
+      <g class="chart-bar"
+         onmousemove="showTip(event, '<strong>${m.label}</strong>${note}<br>Vendas: ${fmtBRLZero(v)}<br>Clientes: ${c}')"
+         onmouseleave="hideTip()">
+        <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${fill}" style="cursor:pointer; transition: opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'"/>
+        <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">${(v / 1e6).toFixed(2).replace('.', ',')}M</text>
+        <text x="${x + barW / 2}" y="${svgH - 22}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">${m.label}</text>
+        <text x="${x + barW / 2}" y="${svgH - 8}" text-anchor="middle" font-size="9.5" fill="#64748b">${c} cli.</text>
+      </g>
+    `;
+  });
+
+  document.getElementById('monthly-chart-container').innerHTML = `
+    <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:auto; display:block;">
+      ${gridLines}
+      ${bars}
+    </svg>
+  `;
+
+  let teamHtml = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Equipe</th>
+            <th style="text-align:left;">Período</th>
+            <th>Total Vendido</th>
+            <th>Fatia</th>
+            <th>${LAST.label}</th>
+            <th>Clientes ${LAST.label}</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+  teamSummaries.forEach(ts => {
+    const pct = grandTotalVendas > 0 ? (ts.totalVendas / grandTotalVendas) * 100 : 0;
+    teamHtml += `
+      <tr>
+        <td><span class="badge badge-${ts.equipe}">Equipe ${ts.equipe}</span> <span style="color:#64748b; font-size:0.76rem;">(${ts.qtdVendedores})</span></td>
+        <td style="text-align:left;"><span class="period-pill">${ts.periodLabel}</span></td>
+        <td style="font-weight:700;">${fmtBRLZero(ts.totalVendas)}</td>
+        <td>
+          <div class="bar-track" style="width:55px;"><div class="bar-fill" style="width:${pct.toFixed(1)}%;"></div></div>
+          <span>${pct.toFixed(1).replace('.', ',')}%</span>
+        </td>
+        <td>${fmtBRLZero(ts.ultVendas)}</td>
+        <td style="font-weight:600; color:#0f766e;">${ts.ultClientes}</td>
+      </tr>
+    `;
+  });
+  teamHtml += `
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('team-summary-container').innerHTML = teamHtml;
+}
+
+function formatCellContent(vendas, clientes) {
+  const hasSales = vendas && Math.abs(vendas) >= 0.005;
+  const hasClients = clientes && clientes > 0;
+  if (!hasSales && !hasClients) {
+    return `<span class="cell-empty">—</span>`;
+  }
+  if (displayMode === 'sales') {
+    return `<span class="cell-val">${hasSales ? fmtBRL(vendas) : '—'}</span>`;
+  }
+  if (displayMode === 'clients') {
+    return `<span class="cell-cli" style="font-size:0.82rem;">${hasClients ? fmtClients(clientes) : '—'}</span>`;
+  }
+  return `
+    <span class="cell-val">${hasSales ? fmtBRL(vendas) : '—'}</span>
+    ${hasClients ? `<span class="cell-cli">${fmtClients(clientes)}</span>` : ''}
+  `;
+}
+
+function renderTeamTables() {
+  const selectedTeam = document.getElementById('team-filter').value;
+  const searchQuery = document.getElementById('seller-search').value.trim().toLowerCase();
+  const allMonths = MONTHS;
+
+  const filteredTeams = REPORT_DATA.teams.filter(t => selectedTeam === 'ALL' || t.equipe === selectedTeam);
+  let html = '';
+
+  const grandMonthly = {};
+  allMonths.forEach(m => grandMonthly[m.key] = { vendas: 0, clientes: 0 });
+  let grandAccum = 0;
+
+  filteredTeams.forEach(t => {
+    const visibleSellers = t.vendedores.filter(v => v.nome.toLowerCase().includes(searchQuery));
+    if (visibleSellers.length === 0) return;
+
+    const tMonths = getTeamMonths(t);
+    const teamMonthly = {};
+    tMonths.forEach(m => teamMonthly[m.key] = { vendas: 0, clientes: 0 });
+    let teamAccum = 0;
+
+    let rowsHtml = '';
+    visibleSellers.forEach(v => {
+      let sellerAccum = 0;
+      let cellsHtml = '';
+      tMonths.forEach(m => {
+        const c = v.meses[m.key] || { vendas: 0, clientes: 0 };
+        sellerAccum += c.vendas;
+        teamMonthly[m.key].vendas += c.vendas;
+        teamMonthly[m.key].clientes += c.clientes;
+        grandMonthly[m.key].vendas += c.vendas;
+        grandMonthly[m.key].clientes += c.clientes;
+        cellsHtml += `<td>${formatCellContent(c.vendas, c.clientes)}</td>`;
+      });
+      teamAccum += sellerAccum;
+      grandAccum += sellerAccum;
+      const sellerAvg = sellerAccum / tMonths.length;
+
+      rowsHtml += `
+        <tr>
+          <td><strong>${v.nome}</strong></td>
+          ${cellsHtml}
+          <td style="font-weight:700; background:#f8fafc;">${fmtBRLZero(sellerAccum)}</td>
+          <td style="color:#475569;">${fmtBRLZero(sellerAvg)}</td>
+        </tr>
+      `;
+    });
+
+    let subtotalCells = '';
+    tMonths.forEach(m => {
+      subtotalCells += `<td>${formatCellContent(teamMonthly[m.key].vendas, teamMonthly[m.key].clientes)}</td>`;
+    });
+    const teamAvg = teamAccum / tMonths.length;
+
+    html += `
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Equipe ${t.equipe}</div>
+            <div class="panel-subtitle">Período exibido: <strong>${t.periodLabel}</strong> (${plural(tMonths.length, 'mês', 'meses')}) &bull; ${visibleSellers.length} vendedor(es) &bull; Total do período: <strong>${fmtBRLZero(teamAccum)}</strong></div>
+          </div>
+          <span class="badge badge-${t.equipe}">Equipe ${t.equipe} (${t.periodLabel})</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vendedor</th>
+                ${tMonths.map(m => `<th>${m.label}</th>`).join('')}
+                <th>Total (${t.shortPeriod})</th>
+                <th>Média por Mês</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="subtotal-row">
+                <td>Total Equipe ${t.equipe}</td>
+                ${subtotalCells}
+                <td>${fmtBRLZero(teamAccum)}</td>
+                <td>${fmtBRLZero(teamAvg)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  });
+
+  if (selectedTeam === 'ALL' && searchQuery === '' && NUM_TEAMS > 1) {
+    let grandCells = '';
+    allMonths.forEach(m => {
+      grandCells += `<td>${formatCellContent(grandMonthly[m.key].vendas, grandMonthly[m.key].clientes)}</td>`;
+    });
+    const grandAvg = grandAccum / allMonths.length;
+
+    html += `
+      <div class="panel" style="padding:14px 18px;">
+        <div class="panel-header" style="margin-bottom:10px;">
+          <div>
+            <div class="panel-title">Consolidado Geral (Soma das ${NUM_TEAMS} Equipes Exibidas)</div>
+            <div class="panel-subtitle">${coverageText()}</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Consolidado Geral</th>
+                ${allMonths.map(m => `<th>${m.label}</th>`).join('')}
+                <th>Total Geral</th>
+                <th>Média por Mês</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="grandtotal-row">
+                <td>TOTAL GERAL (${plural(TOTAL_SELLERS, 'VENDEDOR', 'VENDEDORES')})</td>
+                ${grandCells}
+                <td>${fmtBRLZero(grandAccum)}</td>
+                <td>${fmtBRLZero(grandAvg)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  if (!html) {
+    html = `<div class="panel"><p style="color:#64748b;">Nenhum vendedor encontrado com o filtro atual.</p></div>`;
+  }
+
+  document.getElementById('team-tables-wrapper').innerHTML = html;
+}
+
+function renderRanking() {
+  const sortBy = document.getElementById('rank-sort').value;
+  const { grandTotalVendas, allSellers } = computeAggregates();
+
+  const sorted = [...allSellers].sort((a, b) => b[sortBy] - a[sortBy]);
+  let rowsHtml = '';
+
+  sorted.forEach((s, idx) => {
+    const pct = grandTotalVendas > 0 ? (s.totalVendas / grandTotalVendas) * 100 : 0;
+    rowsHtml += `
+      <tr>
+        <td><strong>#${idx + 1}</strong> &nbsp;${s.nome}</td>
+        <td style="text-align:left;"><span class="badge badge-${s.equipe}">${s.equipe}</span></td>
+        <td style="text-align:left;"><span class="period-pill">${s.periodLabel}</span></td>
+        <td style="font-weight:700;">${fmtBRLZero(s.totalVendas)}</td>
+        <td>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(pct * 5, 100).toFixed(1)}%;"></div></div>
+          <span>${pct.toFixed(2).replace('.', ',')}%</span>
+        </td>
+        <td>${fmtBRLZero(s.mediaMensal)}</td>
+        <td>${fmtBRL(s.ultVendas)}</td>
+        <td style="font-weight:600; color:#0f766e;">${s.ultClientes}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById('ranking-body').innerHTML = rowsHtml;
+}
+
+function showTip(evt, html) {
+  const tip = document.getElementById('tooltip');
+  tip.innerHTML = html;
+  tip.style.display = 'block';
+  tip.style.left = (evt.clientX + 14) + 'px';
+  tip.style.top = (evt.clientY - 14) + 'px';
+}
+
+function hideTip() {
+  document.getElementById('tooltip').style.display = 'none';
+}
+
+if (MONTHS.length && REPORT_DATA.teams.length) {
+  renderHeaderTexts();
+  renderOverview();
+  renderTeamTables();
+  renderRanking();
+}
+<\/script>
+</body>
+</html>
+</script>
+<script>
+/* ─── RELATÓRIOS: Vendas e Clientes por Equipe ─────────────────────
+   Gera o mesmo relatório do modelo "Relatorio Vendas 2026.html" com período,
+   supervisor e vendedor escolhidos. O modelo fica em <script id="rel-modelo">.
+   Fontes: VENDEDORES_<MÊS> (equipes internas), HISTORICO_MENSAL (vendas),
+   VENDAS_RJ (clientes da equipe Felipe), CARTEIRA_REPR_<MÊS> (clientes dos representantes). */
+const REL_ANO='2026';
+const REL_MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const REL_MES_UP=['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+// Supervisor → equipe. inicio = índice do mês em que a equipe passou a existir (mai = 4).
+// fonte 'vend' = totais/clientes de VENDEDORES_<MÊS>; 'hist' = HISTORICO_MENSAL.
+const REL_EQUIPES=[
+  {id:'val',    equipe:'Valdenice',      supervisor:'Valdenice',      inicio:4, fonte:'vend', cods:['119','125','107','115','123','124','094','121']},
+  {id:'lazaro', equipe:'Lázaro',         supervisor:'Lázaro',         inicio:4, fonte:'vend', cods:['093','120','117','MT','122','RA','WF']},
+  {id:'repr',   equipe:'Representantes', supervisor:'Representantes', inicio:0, fonte:'hist', cods:['106','38','73','7','29','8']},
+  {id:'felipe', equipe:'Felipe',         supervisor:'Felipe',         inicio:0, fonte:'hist', cods:['111','110','97','112','96']},
+];
+const REL_NOMES={
+  '119':'ALTHIERES SOARES','125':'CEZAR JUNIOR','107':'EVERALDO LINS','115':'ISRAEL REZENDE','123':'KELLY CRISTINA',
+  '124':'LUIZ HENRIQUE','094':'RELSON SOARES','121':'MOAB XAVIER',
+  '093':'GUILHERME PINHEIRO','120':'JOÃO VICTOR','117':'KELLER CÂMARA','MT':'MATEUS','122':'RAMON NASCIMENTO','RA':'RAUER TOMAS','WF':'WILLIAM',
+  '106':'CRISTIANE APARECIDA','38':'EDICLECIO / THEO','73':'FLAVIO AUGUSTO','7':'LALA','29':'RICARDO INACIO','8':'TONY',
+  '111':'MARCELO GONÇALVES','110':'LEONARDO COUTO','97':'FABIANO JOSE','112':'EDUARDO CORREA','96':'ALESSANDRO SANTOS',
+};
+// Vendedores que em alguns meses aparecem sem código, só pelo nome
+const REL_ALIAS={RA:'RAUER',MT:'MATEUS',WF:'WILLIAM'};
+let _relHtml='',_relNomeArq='';
+
+function _relLabel(i){return REL_MESES[i]+'/'+REL_ANO.slice(2);}
+function _relUltimoMes(){
+  // último mês com vendas lançadas no histórico
+  const h=HISTORICO_MENSAL[REL_ANO]||{};let ult=0;
+  Object.values(h).forEach(arr=>arr.forEach((v,i)=>{if(v>0&&i>ult)ult=i;}));
+  return ult;
+}
+function _relVendMes(i){
+  return [null,null,null,null,VENDEDORES_MAIO,VENDEDORES_JUNHO,VENDEDORES_JULHO,VENDEDORES_AGOSTO,
+          VENDEDORES_SETEMBRO,VENDEDORES_OUTUBRO,VENDEDORES_NOVEMBRO,VENDEDORES_DEZEMBRO][i];
+}
+function _relCartReprMes(i){
+  const m={5:CARTEIRA_REPR_JUNHO,6:CARTEIRA_REPR_JULHO,7:CARTEIRA_REPR_AGOSTO,8:CARTEIRA_REPR_SETEMBRO,
+           9:CARTEIRA_REPR_OUTUBRO,10:CARTEIRA_REPR_NOVEMBRO,11:CARTEIRA_REPR_DEZEMBRO};
+  return m[i]||null;
+}
+function _relCartMes(i){
+  return [null,null,CARTEIRA_MARCO,CARTEIRA_ABRIL,CARTEIRA_MAIO,CARTEIRA_JUNHO,CARTEIRA_JULHO,CARTEIRA_AGOSTO,
+          CARTEIRA_SETEMBRO,CARTEIRA_OUTUBRO,CARTEIRA_NOVEMBRO,CARTEIRA_DEZEMBRO][i]||null;
+}
+function _relAcha(arr,cod){
+  if(!arr) return null;
+  return arr.find(x=>x.cod===cod)||(REL_ALIAS[cod]?arr.find(x=>!x.cod&&(x.name||'').toUpperCase()===REL_ALIAS[cod]):null)||null;
+}
+// {vendas, clientes} do vendedor no mês i
+function _relCelula(cod,i,fonte){
+  let vendas=null,cli=0;
+  if(fonte==='vend'){
+    if(i>=4){const v=_relAcha(_relVendMes(i),cod);vendas=v?(v.total||0):0;cli=v?(v.cli||0):0;}
+    else if(i===3||i===2){const v=_relAcha(VENDEDORES,cod);if(v){vendas=i===3?v.abr:v.mar;if(i===3)cli=v.cli||0;}}
+  }
+  if(vendas===null) vendas=((HISTORICO_MENSAL[REL_ANO]||{})[cod]||[])[i]||0;
+  if(!cli&&vendas>0){
+    const rj=(VENDAS_RJ.meses||{})[REL_ANO+'-'+String(i+1).padStart(2,'0')];
+    const cr=_relCartReprMes(i),ct=_relCartMes(i);
+    const lst=(rj&&rj[cod])||(cr&&cr[cod])||(ct&&ct[cod])||null;
+    if(lst) cli=lst.filter(c=>(Array.isArray(c)?c[2]:(c.valor??c.v??0))>0).length;
+  }
+  return {vendas:Math.round((vendas||0)*100)/100,clientes:cli};
+}
+// Equipes que o usuário logado pode ver (supervisor só vê a própria)
+function _relEquipesPermitidas(){
+  const team=CRM_USER?.team;
+  if(!team) return REL_EQUIPES;
+  const eq=REL_EQUIPES.filter(e=>e.cods.some(c=>team.includes(c)));
+  return eq.length?eq:REL_EQUIPES.filter(()=>false);
+}
+function relInit(){
+  const de=document.getElementById('rel-de'),ate=document.getElementById('rel-ate');
+  if(de.options.length) return;
+  const ult=_relUltimoMes();
+  const opts=REL_MESES.slice(0,ult+1).map((m,i)=>`<option value="${i}">${REL_MES_UP[i].charAt(0)+REL_MES_UP[i].slice(1).toLowerCase().replace('marco','março')} / ${REL_ANO}</option>`).join('');
+  de.innerHTML=opts;ate.innerHTML=opts;
+  de.value='0';ate.value=String(ult);
+  const eqs=_relEquipesPermitidas();
+  const sup=document.getElementById('rel-sup');
+  sup.innerHTML=(eqs.length>1?'<option value="ALL">Todos os supervisores</option>':'')+
+    eqs.map(e=>`<option value="${e.id}">${e.supervisor==='Representantes'?'Representantes (sem supervisor)':'Equipe '+e.supervisor}</option>`).join('');
+  sup.disabled=eqs.length<=1;
+  relOnSupervisor();
+}
+function relOnSupervisor(){
+  const supId=document.getElementById('rel-sup').value;
+  const eqs=_relEquipesPermitidas().filter(e=>supId==='ALL'||e.id===supId);
+  const vend=document.getElementById('rel-vend');
+  vend.innerHTML='<option value="ALL">Todos os vendedores</option>'+eqs.map(e=>
+    `<optgroup label="Equipe ${e.equipe}">`+e.cods.map(c=>`<option value="${c}">${REL_NOMES[c]||c}</option>`).join('')+'</optgroup>').join('');
+  relOnFiltro();
+}
+function relOnFiltro(){
+  const de=document.getElementById('rel-de'),ate=document.getElementById('rel-ate');
+  if(+de.value>+ate.value){ if(document.activeElement===ate) de.value=ate.value; else ate.value=de.value; }
+}
+function _relMontarDados(){
+  const iAte=+document.getElementById('rel-ate').value;
+  const supId=document.getElementById('rel-sup').value,vendCod=document.getElementById('rel-vend').value;
+  // Se nenhuma equipe escolhida existia no início do período, o relatório começa no 1º mês em que alguma existe
+  const _ini=_relEquipesPermitidas().filter(e=>supId==='ALL'||e.id===supId).map(e=>e.inicio).filter(x=>x<=iAte);
+  const iDe=Math.max(+document.getElementById('rel-de').value,_ini.length?Math.min(..._ini):0);
+  const months=[];for(let i=iDe;i<=iAte;i++) months.push({key:REL_MESES[i],label:_relLabel(i)});
+  const teams=[],semPeriodo=[];
+  _relEquipesPermitidas().filter(e=>supId==='ALL'||e.id===supId).forEach(e=>{
+    const ini=Math.max(iDe,e.inicio);
+    if(ini>iAte){semPeriodo.push(e.equipe);return;}
+    const cods=e.cods.filter(c=>vendCod==='ALL'||c===vendCod);
+    const vendedores=cods.map(c=>{
+      const meses={};
+      for(let i=iDe;i<=iAte;i++) meses[REL_MESES[i]]=i>=ini?_relCelula(c,i,e.fonte):{vendas:0,clientes:0};
+      return {nome:REL_NOMES[c]||c,equipe:e.equipe,cod:c,meses};
+    }).filter(v=>Object.values(v.meses).some(x=>x.vendas>0||x.clientes>0));
+    if(!vendedores.length) return;
+    teams.push({equipe:e.equipe,startMonth:REL_MESES[ini],
+      periodLabel:ini===iAte?_relLabel(ini):`${_relLabel(ini)} a ${_relLabel(iAte)}`,
+      shortPeriod:ini===iAte?REL_MESES[ini]:`${REL_MESES[ini]}–${REL_MESES[iAte]}`,vendedores});
+  });
+  const perTxt=iDe===iAte?_relLabel(iDe):`${_relLabel(iDe)} a ${_relLabel(iAte)}`;
+  const filtros=[];
+  if(supId!=='ALL'){const e=REL_EQUIPES.find(x=>x.id===supId);filtros.push(e.supervisor==='Representantes'?'Representantes':'Supervisor: '+e.supervisor);}
+  if(vendCod!=='ALL') filtros.push('Vendedor: '+(REL_NOMES[vendCod]||vendCod));
+  const br=nowBR();
+  const parcial=iAte===br.month&&+REL_ANO===br.year;
+  const meta={
+    titulo:`Relatório de Vendas e Clientes por Equipe — ${perTxt}`,
+    filtro:filtros.join(' &bull; '),
+    nota:parcial?`${_relLabel(iAte)} parcial (mês em andamento)`:'',
+    geradoEm:(typeof nowBRDateTime==='function'?nowBRDateTime():nowBRDateStr()).replace(',',' às').slice(0,-3),
+    geradoPor:CRM_USER?.name||'',
+  };
+  return {data:{meta,months,teams},semPeriodo,perTxt};
+}
+function _relHtmlDoc(data){
+  const tpl=document.getElementById('rel-modelo').textContent.replace(/<\\\/script>/g,'</'+'script>');
+  const json=JSON.stringify(data).replace(/</g,'\\u003c');
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return tpl.replace('/*__REPORT_DATA__*/{"meta":{},"months":[],"teams":[]}',()=>json)
+            .replace('__TITULO__',()=>esc(data.meta.titulo));
+}
+function relGerar(){
+  const aviso=document.getElementById('rel-aviso'),saida=document.getElementById('rel-saida');
+  const {data,semPeriodo,perTxt}=_relMontarDados();
+  if(!data.teams.length){
+    aviso.textContent=semPeriodo.length
+      ?`A equipe ${semPeriodo.join(' e ')} só existe a partir de mai/26. Escolha um período que inclua maio ou depois.`
+      :'Nenhuma venda encontrada para os filtros escolhidos.';
+    aviso.style.display='';saida.style.display='none';return;
+  }
+  aviso.style.display=semPeriodo.length?'':'none';
+  if(semPeriodo.length) aviso.textContent=`Fora do relatório: equipe ${semPeriodo.join(' e ')} (só existe a partir de mai/26).`;
+  _relHtml=_relHtmlDoc(data);
+  _relNomeArq=('Relatorio Vendas '+perTxt.replace(/\//g,'-')+(data.meta.filtro?' '+data.meta.filtro.replace(/&bull;/g,'-').replace(/[:\/\\?*"<>|]/g,''):'')).replace(/\s+/g,' ').trim()+'.html';
+  const nV=data.teams.reduce((s,t)=>s+t.vendedores.length,0);
+  document.getElementById('rel-resumo').innerHTML=`<b>${perTxt}</b> · ${data.teams.length} equipe(s) · ${nV} vendedor(es)${data.meta.filtro?' · '+data.meta.filtro:''}`;
+  saida.style.display='';
+  const fr=document.getElementById('rel-frame');
+  fr.onload=()=>{
+    try{
+      const d=fr.contentDocument;const ajusta=()=>{fr.style.height=(Math.max(600,d.body.offsetHeight)+4)+'px';};
+      ajusta();if(window.ResizeObserver) new ResizeObserver(ajusta).observe(d.body);
+    }catch(e){}
+  };
+  fr.srcdoc=_relHtml;
+}
+function relImprimir(){
+  const fr=document.getElementById('rel-frame');
+  try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){relAbrir();}
+}
+function relAbrir(){
+  if(!_relHtml) return;
+  const url=URL.createObjectURL(new Blob([_relHtml],{type:'text/html;charset=utf-8'}));
+  window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function relBaixar(){
+  if(!_relHtml) return;
+  const url=URL.createObjectURL(new Blob([_relHtml],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=_relNomeArq||'Relatorio Vendas.html';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
 </script>
 
 </body>
